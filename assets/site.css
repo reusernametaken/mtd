@@ -160,6 +160,11 @@ body {
   overflow-y: auto;
   padding: 36.78% 9% 8%;
   color: #3a5052;
+  /* scrolled text fades out below the headline instead of running over it;
+     at rest the copy starts at 26%, so nothing is hidden */
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, transparent 23%, #000 26%) 0 0 / 100% 100% no-repeat;
+  mask: linear-gradient(to bottom, transparent 0%, transparent 23%, #000 26%) 0 0 / 100% 100% no-repeat;
+  scroll-padding-top: 26%; /* links to a heading, and keyboard focus, stop below the fade */
 }
 .page-copy h1,
 .page-copy h2 {
