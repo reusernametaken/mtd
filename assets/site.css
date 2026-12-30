@@ -583,3 +583,69 @@ body {
 .embed-stage img { display: block; width: 100%; height: auto; }
 .embed-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .embed-card-text small { display: block; margin-top: 6px; font-size: 10.5px; line-height: 1.35; color: #8d99a6; }
+
+/* ---------- corridor map (map page) ---------- */
+.cmap { margin: 4px 0 14px; }
+.js .cmap:not(.is-ready) { aspect-ratio: 1020 / 850; }
+.cmap-box {
+  position: relative;
+  aspect-ratio: 1020 / 664;
+  border: 2px solid var(--ink);
+  background: #e9e3d5;
+  overflow: hidden;
+}
+.cmap-box svg { display: block; width: 100%; height: 100%; cursor: grab; user-select: none; -webkit-user-select: none; }
+.cmap-box svg.is-drag { cursor: grabbing; }
+.cmap button,
+.cmap select {
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 12.5px/1.2 var(--mono);
+  cursor: pointer;
+}
+.cmap button:hover,
+.cmap button:focus-visible,
+.cmap select:focus-visible { border-color: var(--orange); outline: 2px solid var(--orange); outline-offset: 0; }
+.cmap-zoom { position: absolute; left: 8px; bottom: 8px; display: flex; }
+.cmap-zoom button { width: 40px; padding: 0; font-size: 19px; line-height: 1; }
+.cmap-zoom button + button { margin-left: -2px; }
+.cmap .cmap-full { position: absolute; right: 8px; bottom: 8px; background: var(--ink); color: var(--cream); }
+.cmap-bar { display: flex; margin-top: -2px; }
+.cmap-bar select { flex: 1 1 150px; min-width: 0; }
+.cmap-key { display: flex; }
+.cmap-key button { margin-left: -2px; white-space: nowrap; }
+.cmap-key i { display: inline-block; width: 16px; height: 5px; margin: 0 7px 2px 0; vertical-align: middle; }
+.cmap-key button[aria-pressed="false"] { background: transparent; text-decoration: line-through; opacity: 0.6; }
+.cmap-info { padding: 10px 0 0; }
+.cmap-info h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+.cmap-info .status { margin: 0; font-size: 10.5px; padding: 1px 7px; }
+.cmap-info p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; max-width: none; }
+.cmap-info svg { display: block; width: 100%; height: auto; margin: 0 0 6px; border: 2px solid var(--ink); background: var(--paper); }
+.cmap-still { display: block; width: 100%; height: auto; border: 2px solid var(--ink); }
+.cmap-dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--cream); color: #3a5052; }
+.cmap.is-big { display: flex; flex-direction: column; height: 100%; margin: 0; }
+.cmap.is-big .cmap-box { flex: 0 0 auto; aspect-ratio: 3 / 4; max-height: 60%; border-width: 0 0 2px; }
+.cmap.is-big .cmap-side { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 0 12px 4px; }
+.cmap.is-big .cmap-full { top: 8px; bottom: auto; }
+@media (min-width: 900px) {
+  .cmap.is-big { flex-direction: row; }
+  .cmap.is-big .cmap-box { flex: 1 1 0; min-width: 0; aspect-ratio: auto; max-height: none; border-width: 0 2px 0 0; }
+  .cmap.is-big .cmap-side { flex: 0 0 360px; max-height: none; padding: 14px 16px; }
+  .cmap.is-big .cmap-bar { display: block; margin: 0; }
+  .cmap.is-big .cmap-bar select { width: 100%; }
+  .cmap.is-big .cmap-key { margin-top: -2px; }
+  .cmap.is-big .cmap-key button { flex: 1; margin-left: 0; margin-right: -2px; padding: 6px 4px; }
+}
+@media (max-width: 600px) {
+  .cmap:not(.is-big) .cmap-box { aspect-ratio: 1.12; }
+  .cmap-bar { display: block; }
+  .cmap-bar select { width: 100%; }
+  .cmap-key { margin-top: -2px; }
+  .cmap-key button { flex: 1 1 auto; padding: 6px 4px; font-size: 12px; }
+  .cmap-key button:first-child { margin-left: 0; }
+}
