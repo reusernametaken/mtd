@@ -33,7 +33,7 @@
     '.blob canvas,.blob-ring{display:block;image-rendering:crisp-edges;image-rendering:pixelated}' +
     '.blob canvas{width:' + FW * S + 'px;height:' + FH * S + 'px}' +
     '.blob-hit{position:absolute;left:' + 5 * S + 'px;right:' + 6 * S + 'px;top:' + 7 * S + 'px;height:' + (BASE - 7) * S + 'px;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
-    '.blob-d,.blob-ring{position:absolute;left:0;top:0}' +
+    '.blob-ring{position:absolute;left:0;top:0}' +
     '.blob-note{position:absolute;left:0;top:0;max-width:calc(100vw - 20px);padding:11px 13px 8px;background:#fff;color:#0C1413;border:2px solid #0C1413;box-shadow:0 3px 10px rgba(63,93,104,.35);pointer-events:auto;font-family:\'Courier New\',ui-monospace,Consolas,monospace}' +
     '.blob-note p{margin:0;font-size:13.5px;font-weight:700;line-height:1.4}' +
     '.blob-note button{display:block;margin:0 -8px -5px auto;padding:9px 8px 9px 22px;border:0;background:none;color:#3a5052;font:400 11px/1.2 inherit;font-family:inherit;text-decoration:underline;cursor:pointer}' +
@@ -110,12 +110,12 @@
 
   // ---- state
   let mode = 'away', t = 0, clock = 0, prev = 0, raf = 0, timer = 0, row = 'idle', i = 0;
-  let perch = null, lane = null, s = 0, s0 = 0, dir = 1, sink = 0, from = 0, hold = 1, age = 0, stay = 3, goal = 0, exit = '', outY = 0, ran = -9e9, tired = 0, bits = 0, turns = 0, peek = 0;
+  let perch = null, lane = null, s = 0, s0 = 0, dir = 1, sink = 0, from = 0, hold = 1, age = 0, stay = 3, goal = 0, exit = '', outY = 0, ran = -9e9, tired = 0, turns = 0, peek = 0;
   let last = ['', '', ''], plan = [], jump = null, air = null, hang = null, busy = -9e9, note = null, lid = 2, first = true;
   let size = 1, homed = '';   // 'rest': catching its breath at home. 'keep': filtered, so it stays there for the rest of the visit
   const HOME = spot('home');
   const mouse = { x: -9999, y: -9999, at: -9999, v: 0 };
-  const go = (m, h) => { mode = m; t = 0; clock = 0; from = sink; s0 = s; hold = h || 0; bits = 0; };
+  const go = (m, h) => { mode = m; t = 0; clock = 0; from = sink; s0 = s; hold = h || 0; };
   const parked = () => !air && !hang && perch && (perch.home || perch.deep);
   const loop = (r, fps) => { row = r; i = Math.floor(clock * fps) % ROWS[r][1]; };
   const play = (r, fps, back) => { const n = ROWS[r][1], k = Math.floor(clock * fps); row = r; i = Math.min(n - 1, k); if (back) i = n - 1 - i; return k >= n; };
@@ -129,22 +129,6 @@
   const spooked = () => performance.now() - mouse.at < 180 && gap(body()) < Math.min(120, (mouse.v - 90) * .2);
 
   // ---- little effects
-  function chip(x0, y0, vx, vy) {                // a bit of ice: flies, bounces once, melts
-    const d = make('i', 'blob-d', layer), z = S * one([1, 1, 2]), K = [], G = 1150, T = rnd(.26, .44), U = .2, all_ = T + U + .8; let x = x0, y = y0;
-    d.style.cssText = 'width:' + z + 'px;height:' + z + 'px;background:' + one(['#DAEEFC', '#96C2E6', '#F3569C']);
-    const key = (px, py, at, o, more) => K.push({ transform: 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)' + (more || ''), offset: Math.min(1, at / all_), opacity: o });
-    for (let k = 0; k <= 5; k++) { const u = k / 5 * T; x = x0 + vx * u; y = y0 + vy * u + G * u * u / 2; key(x, y, u, 1); }
-    const up = -(vy + G * T) * .32, bx = x, by = y;
-    for (let k = 1; k <= 4; k++) { const u = k / 4 * U; x = bx + vx * .5 * u; y = by + up * u + G * u * u / 2; key(x, y, T + u, 1); }
-    key(x, y, T + U + .25, 1); key(x, y, all_, 0, ' scale(1.5,.4)');
-    d.animate(K, { duration: all_ * 1000 }).onfinish = () => d.remove();
-  }
-  const scatter = (n, k) => { const b = body(); for (let q = 0; q < n; q++) chip(b.x + rnd(-7, 7) * S, b.y + rnd(-5, 5) * S, rnd(-140, 140) * k, rnd(-210, -60) * k); };
-  function streak() {                            // the wet line it leaves behind when it slides
-    const p = where(), d = make('i', 'blob-d', layer), w = one([3, 5]) * S, at = 'translate(' + snap(p.x - p.ux * dir * 10 * S) + 'px,' + snap(p.y - p.uy * dir * 10 * S - (perch.floor ? S : 0)) + 'px) rotate(' + p.rot + 'deg)';
-    d.style.cssText = 'width:' + w + 'px;height:' + S + 'px;transform-origin:0 0;background:#FFA4D0';
-    d.animate([{ transform: at, opacity: .8 }, { transform: at + ' scaleX(.3)', opacity: 0 }], { duration: 500, easing: 'ease-in' }).onfinish = () => d.remove();
-  }
   function ring(x0, y0) {                 // a ring round a pin
     const n = 41, c = make('canvas', 'blob-ring', layer), q = c.getContext('2d'); let k = 0;
     c.width = c.height = n; c.style.width = c.style.height = n * S + 'px'; c.style.transform = 'translate(' + snap(x0 - n * S / 2) + 'px,' + snap(y0 - n * S / 2) + 'px)';
@@ -196,7 +180,7 @@
     if (mode === 'caught' || mode === 'gone' || mode === 'away' || homed) return;
     if (note) return hush();                     // a second poke lets it go
     if (air) { hang = { x: air.x, y: air.y }; air = null; }                   // caught in midair, it freezes there
-    plan = []; scatter(2, .8); go('caught');
+    plan = []; go('caught');
   }
 
   // ---- getting about
@@ -235,7 +219,7 @@
   function settle(p, L, at) {                    // touch down
     const same = p === perch; perch = p; lane = L; s = clamp(at, 0, L.w); sink = 0; size = p.home ? TINY : 1;
     if (!same) { last = [last[1], last[2], p.id]; age = 0; stay = linger(p); turns = 0; }
-    go('land'); if (!same && !p.pin) scatter(1, .5);
+    go('land');
     if (p.pin && !same) { const b = mark(p.pin); if (b) ring(b.left + b.width / 2, b.top + b.height / 2); }
     if (p.el && !p.low && !p.text) nudge(p.el, 0, 2);
   }
@@ -299,21 +283,20 @@
     idle() { loop('idle', 9); if (parked()) i = 0; if (!perch.deep && !perch.home && spooked()) return go('startle'); if (t > hold) decide(); },
     bored() { loop('idle', 7); if (spooked()) return go('startle'); if (t > hold) move(); },
     glide() {
-      const k = t / hold, was = s; loop('glide', 9); s = mix(s0, goal, 1 - Math.pow(1 - clamp(k, 0, 1), exit ? 1.2 : 2.2)); bits += Math.abs(s - was);
-      if (bits > 70 && k < .7) { bits = 0; streak(); }
+      const k = t / hold; loop('glide', 9); s = mix(s0, goal, 1 - Math.pow(1 - clamp(k, 0, 1), exit ? 1.2 : 2.2));
       if (exit !== 'off' && spooked()) { s = clamp(s, 0, lane.w); return go('startle'); }
       if (k < 1) return;
       if (exit === 'off') { exit = ''; return leave(rnd(.3, .9)); }
       if (exit === 'slip') { exit = ''; const p = where(); return fall(p.x, p.y, 'startle'); }
       const wall = s < 1 ? perch.bumpL : s > lane.w - 1 ? perch.bumpR : null;
-      if (wall) { nudge(wall, dir * 4, 0); scatter(1, .6); dir = -dir; return go('land'); }
+      if (wall) { nudge(wall, dir * 4, 0); dir = -dir; return go('land'); }
       go('idle', rnd(.15, .6));
     },
-    shiver() { loop('shiver', 24); if (!bits && t > .2) { bits = 1; scatter(1, .7); } if (t > .5) go('idle', rnd(.2, .5)); },
+    shiver() { loop('shiver', 24); if (t > .5) go('idle', rnd(.2, .5)); },
     wave() { loop('wave', 7); if (parked()) i %= 2; if (t > hold) go('idle', .15); },
     startle() { play('startle', 16); if (t > .15) bolt(); },
     dash(dt) {
-      loop('dash', 15); s += dir * 330 * dt; bits += dt; if (bits > .16) { bits = 0; streak(); }
+      loop('dash', 15); s += dir * 330 * dt;
       const end = s <= 0 || s >= lane.w; s = clamp(s, 0, lane.w);
       if (end) { nudge(dir < 0 ? perch.bumpL : perch.bumpR, dir * 4, 0); return gap(body()) < 150 ? move() : go('tired', 1.5); }
       if (t > .7) go('tired', 1.5);
@@ -387,7 +370,7 @@
   document.addEventListener('pointerdown', e => { if (note && !layer.contains(e.target)) hush(); shift(e); }, true);
   document.addEventListener('wheel', shift, { capture: true, passive: true });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hush(); });
-  window.addEventListener('scroll', () => layer.querySelectorAll('.blob-d,.blob-ring').forEach(d => d.remove()), true);
+  window.addEventListener('scroll', () => layer.querySelectorAll('.blob-ring').forEach(d => d.remove()), true);
 
   function sit() {
     if (layer.parentNode !== stage()) stage().appendChild(layer);
@@ -405,5 +388,5 @@
     mode = 'still'; still();
     window.addEventListener('scroll', sit, true); window.addEventListener('resize', sit); setInterval(() => { if (perch.home) sit(); }, 200);
   };
-  sheet.src = '/assets/blob.png?v=20261231k';
+  sheet.src = '/assets/blob.png?v=20261231n';
 })();
