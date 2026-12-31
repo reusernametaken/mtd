@@ -358,7 +358,7 @@
   function tick(now) {
     const dt = clamp((now - prev) / 1000, 0, .05); prev = now; t += dt; clock += dt; age += dt;
     if (layer.parentNode !== stage()) { drop(); return leave(.3); }          // the map went full screen, or came back
-    if (!note && !(perch && perch.deep && !air) && (watch += dt) > .2) { watch = 0; if (deep()) return leave(.15); }
+    if (!note && !(perch && perch.deep) && (watch += dt) > .2) { watch = 0; if (deep()) return leave(.15); }
     if (air) soar(dt);
     else if (hang) DO[mode](dt);
     else {
@@ -394,5 +394,5 @@
     const sit = () => { if (mode === 'gone') return; if (layer.parentNode !== stage()) stage().appendChild(layer); lane = laneOf(perch); if (!lane) { me.style.visibility = 'hidden'; drop(); return; } s = Math.max(0, lane.w - 10); place(0); };
     sit(); window.addEventListener('scroll', sit, true); window.addEventListener('resize', sit);
   };
-  sheet.src = '/assets/blob.png?v=20261231d';
+  sheet.src = '/assets/blob.png?v=20261231e';
 })();
