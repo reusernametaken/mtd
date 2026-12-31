@@ -13,8 +13,12 @@
   try { if (kept) localStorage.setItem(KEY, kept); else kept = localStorage.getItem(KEY); } catch (e) { /* storage blocked: the link still works, it just isn't remembered */ }
   if (!(EVERYONE ? kept !== 'off' : kept === 'on') || !window.PointerEvent || !Element.prototype.animate) return;
 
-  // every frame: big eye col,row, small eye col,row, wide eyes?, lids half down?, tip of the straw col,row
-  const ROWS = {idle:[0,[[14,20,20,21,0,0,25,7],[14,20,20,21,0,0,25,7],[14,21,20,22,0,0,26,8],[14,21,20,22,0,0,26,8],[14,20,20,21,0,0,25,7],[14,20,20,21,0,0,24,6]]],blink:[1,[[0,0,0,0,0,0,25,7],[0,0,0,0,0,0,25,7],[0,0,0,0,0,0,26,8],[0,0,0,0,0,0,26,8],[0,0,0,0,0,0,25,7],[0,0,0,0,0,0,24,6]]],glide:[2,[[14,21,20,22,0,0,23,8],[14,21,20,22,0,0,23,8],[14,20,20,21,0,0,23,7],[14,21,20,22,0,0,23,8]]],hop:[3,[[14,22,20,23,0,0,27,13],[14,18,20,19,0,0,23,4],[14,19,20,20,0,0,23,5],[14,22,20,23,0,0,28,13],[14,20,20,21,0,0,24,6]]],pour:[4,[[14,21,20,22,0,0,26,11],[14,23,20,24,0,1,27,17],[0,0,0,0,0,0,26,22],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]]],startle:[5,[[14,19,21,20,1,0,23,5],[14,18,21,19,1,0,22,4]]],dash:[6,[[15,22,21,23,0,0,25,10],[15,22,21,23,0,0,25,10]]],splat:[7,[[0,0,0,0,0,0,30,16],[0,0,0,0,0,0,28,14],[14,18,21,19,1,0,23,4],[14,21,20,22,0,0,27,9],[14,20,20,21,0,0,25,7]]],tired:[8,[[14,22,20,23,0,1,29,12],[14,22,20,23,0,1,30,12],[14,21,20,22,0,1,29,11],[14,21,20,22,0,1,29,10]]],shiver:[9,[[0,0,0,0,0,0,24,7],[0,0,0,0,0,0,26,7]]],wave:[10,[[14,20,20,21,0,0,26,7],[14,20,20,21,0,0,25,7],[14,21,20,22,0,0,26,8],[14,20,20,21,0,0,25,6]]]};
+  // every frame: where the left pupil may sit, where the right one may (two characters a spot: column, row), then the tip of the straw
+  const ROWS = {idle:[0,[["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",25,6],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",26,7],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",26,7],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",25,5]]],blink:[1,[["","",25,6],["","",26,6],["","",26,7],["","",26,7],["","",26,6],["","",25,5]]],glide:[2,[["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,7],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,7],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,7]]],hop:[3,[["bmcmdm","kmlmmm",28,12],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",23,3],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",24,4],["bmcmdm","kmlmmm",29,12],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",25,5]]],pour:[4,[["akbkblckcldkdlel","jlkkkllkllmkmlnk",27,10],["","",27,16],["","",25,21],["","",0,0],["","",0,0]]],startle:[5,[["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",24,4],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",23,3]]],dash:[6,[["ckdkdlekelfkflgl","llmkmlnknlokolpk",26,9],["ckdkdlekelfkflgl","llmkmlnknlokolpk",25,9]]],splat:[7,[["","",30,15],["","",28,13],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",23,3],["akbkblckcldkdlel","jlkkkllkllmkmlnk",27,8],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6]]],tired:[8,[["blcldlel","jlklllml",29,11],["blcldlel","jlklllml",29,11],["blcldlel","jlklllml",29,10],["blcldlel","jlklllml",28,9]]],shiver:[9,[["","",24,6],["","",27,6]]],wave:[10,[["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",25,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",26,7],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",25,5]]]};
+  Object.keys(ROWS).forEach(k => ROWS[k][1].forEach(f => [0, 1].forEach(e => {
+    const P = (f[e].match(/../g) || []).map(q => [parseInt(q[0], 36), parseInt(q[1], 36)]), n = P.length || 1;
+    f[e] = { at: P, x: P.reduce((a, q) => a + q[0], 0) / n, y: P.reduce((a, q) => a + q[1], 0) / n };
+  })));
   const FW = 36, FH = 32, BASE = 29, MID = 17.5, TALL = 27;
   const dpr = window.devicePixelRatio || 1, S = Math.max(1, Math.round(1.8 * dpr)) / dpr;   // whole screen pixels, so it stays crisp
   const snap = v => Math.round(v * dpr) / dpr, rnd = (a, b) => a + Math.random() * (b - a), one = a => a[Math.random() * a.length | 0];
@@ -123,8 +127,8 @@
 
   // ---- little effects
   function chip(x0, y0, vx, vy) {                // a bit of ice: flies, bounces once, melts
-    const d = make('i', 'blob-d', layer), z = S * one([2, 2, 3]), K = [], G = 1150, T = rnd(.26, .44), U = .2, all_ = T + U + .8; let x = x0, y = y0;
-    d.style.cssText = 'width:' + z + 'px;height:' + z + 'px;background:' + one(['#DAEEFC', '#96C2E6', '#FFFFFF', '#F3569C', '#FFA4D0']);
+    const d = make('i', 'blob-d', layer), z = S * one([1, 1, 2]), K = [], G = 1150, T = rnd(.26, .44), U = .2, all_ = T + U + .8; let x = x0, y = y0;
+    d.style.cssText = 'width:' + z + 'px;height:' + z + 'px;background:' + one(['#DAEEFC', '#96C2E6', '#F3569C']);
     const key = (px, py, at, o, more) => K.push({ transform: 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)' + (more || ''), offset: Math.min(1, at / all_), opacity: o });
     for (let k = 0; k <= 5; k++) { const u = k / 5 * T; x = x0 + vx * u; y = y0 + vy * u + G * u * u / 2; key(x, y, u, 1); }
     const up = -(vy + G * T) * .32, bx = x, by = y;
@@ -134,9 +138,9 @@
   }
   const scatter = (n, k) => { const b = body(); for (let q = 0; q < n; q++) chip(b.x + rnd(-7, 7) * S, b.y + rnd(-5, 5) * S, rnd(-140, 140) * k, rnd(-210, -60) * k); };
   function streak() {                            // the wet line it leaves behind when it slides
-    const p = where(), d = make('i', 'blob-d', layer), w = one([4, 6, 8]) * S, at = 'translate(' + snap(p.x - p.ux * dir * 10 * S) + 'px,' + snap(p.y - p.uy * dir * 10 * S - (perch.floor ? S : 0)) + 'px) rotate(' + p.rot + 'deg)';
-    d.style.cssText = 'width:' + w + 'px;height:' + S + 'px;transform-origin:0 0;background:' + one(['#FFFFFF', '#DAEEFC', '#FFA4D0']);
-    d.animate([{ transform: at, opacity: .9 }, { transform: at + ' scaleX(.3)', opacity: 0 }], { duration: 750, easing: 'ease-in' }).onfinish = () => d.remove();
+    const p = where(), d = make('i', 'blob-d', layer), w = one([3, 5]) * S, at = 'translate(' + snap(p.x - p.ux * dir * 10 * S) + 'px,' + snap(p.y - p.uy * dir * 10 * S - (perch.floor ? S : 0)) + 'px) rotate(' + p.rot + 'deg)';
+    d.style.cssText = 'width:' + w + 'px;height:' + S + 'px;transform-origin:0 0;background:#FFA4D0';
+    d.animate([{ transform: at, opacity: .8 }, { transform: at + ' scaleX(.3)', opacity: 0 }], { duration: 500, easing: 'ease-in' }).onfinish = () => d.remove();
   }
   function ring(x0, y0, whole) {                 // radio arcs off the straw, or a ring round a pin
     const n = 41, c = make('canvas', 'blob-ring', layer), q = c.getContext('2d'); let k = 0;
@@ -152,8 +156,8 @@
     step();
   }
   function call() {
-    const f = ROWS[row][1][i]; if (!f[6]) return;
-    const p = where(), a = ((dir < 0 ? 34 - f[6] : f[6]) + .5 - MID) * S, h = (BASE - f[7] - .5) * S - sink; ring(p.x + p.ux * a + p.nx * h, p.y + p.uy * a + p.ny * h);
+    const f = ROWS[row][1][i]; if (!f[2]) return;
+    const p = where(), a = ((dir < 0 ? 34 - f[2] : f[2]) + .5 - MID) * S, h = (BASE - f[3] - .5) * S - sink; ring(p.x + p.ux * a + p.nx * h, p.y + p.uy * a + p.ny * h);
   }
   const nudge = (e, a, b) => { e = typeof e === 'string' ? $(e) : e; if (e) e.animate({ translate: ['0 0', a + 'px ' + b + 'px', '0 0'] }, { duration: 220, easing: 'ease-out' }); };
 
@@ -162,7 +166,7 @@
     if (note) return;
     note = make('div', 'blob-note', layer); layer.style.zIndex = 60;   // over the phone menu tabs while it's up
     note.innerHTML = '<i class="blob-tail"></i><p></p><button type="button" tabindex="-1">shoo</button>'; note.querySelector('p').textContent = LINE;
-    note.querySelector('button').addEventListener('click', () => { try { localStorage.setItem(KEY, 'off'); } catch (e) { /* gone for this visit only */ } drop(); scatter(12, 1); clearTimeout(timer); cancelAnimationFrame(raf); setTimeout(() => layer.remove(), 1700); me.remove(); mode = 'gone'; });
+    note.querySelector('button').addEventListener('click', () => { try { localStorage.setItem(KEY, 'off'); } catch (e) { /* gone for this visit only */ } drop(); scatter(3, .8); clearTimeout(timer); cancelAnimationFrame(raf); setTimeout(() => layer.remove(), 1700); me.remove(); mode = 'gone'; });
     pin();
     if (!calm) { const at = note.style.transform; note.animate([{ transform: at + ' scale(.5)', opacity: 0 }, { transform: at + ' scale(1.06)', opacity: 1 }, { transform: at, opacity: 1 }], { duration: 170, easing: 'steps(4)' }); }
   }
@@ -185,7 +189,7 @@
     if (mode === 'caught' || mode === 'gone' || mode === 'away') return;
     if (note) return hush();                     // a second poke lets it go
     if (air) { hang = { x: air.x, y: air.y }; air = null; }                   // caught in midair, it freezes there
-    plan = []; scatter(9, 1); go('caught');
+    plan = []; scatter(2, .8); go('caught');
   }
 
   // ---- getting about
@@ -222,7 +226,7 @@
   function settle(p, L, at) {                    // touch down
     const same = p === perch; perch = p; lane = L; s = clamp(at, 0, L.w); sink = 0;
     if (!same) { last = [last[1], last[2], p.id]; age = 0; stay = p.pin && !p.deep ? rnd(.6, 1.5) : rnd(STAY[0], STAY[1]); }
-    go('land'); scatter(same ? 1 : 3, .55);
+    go('land'); if (!same && !p.pin) scatter(1, .5);
     if (p.pin && !same) { const b = mark(p.pin); if (b) ring(b.left + b.width / 2, b.top + b.height / 2, true); }
     if (p.el && !p.low && !p.text) nudge(p.el, 0, 2);
   }
@@ -240,7 +244,7 @@
       if (n === 'over') { const q = SPOTS.filter(e => /^banner|^right/.test(e.id)).map(e => [e, laneOf(e)]).filter(e => e[1]); p = q.length ? one(q)[0] : null; }
       if (p && leap(p)) return; plan = [];
     }
-    if (perch.deep) { turns++; if (turns % 3 === 1) return go('wave', 1.5); if (turns % 3 === 2) return leap(perch, 0); call(); return go('idle', rnd(.4, .8)); }
+    if (perch.deep) { turns++; if (turns % 3 === 1) return go('wave', 1.5); if (turns % 3 === 2) return leap(perch, 0); return go('idle', rnd(.4, .8)); }
     if (age > stay) return Math.random() < .3 ? go('bored', .75) : move();
     const r = Math.random();
     if (r < .52 && lane.w > 30) {
@@ -252,7 +256,7 @@
     }
     if (r < .74 && lane.w > 24) return leap(perch, clamp(s + one([-1, 1]) * rnd(24, 80), 0, lane.w));
     if (r < .82) return go('shiver');
-    if (r < .9) call(); else dir = -dir;
+    dir = -dir;
     go('idle', rnd(.2, .7));
   }
   function bolt() {
@@ -274,33 +278,33 @@
     duck() { loop('startle', 14); sink = mix(from, TALL * S, Math.pow(t / .16, 2)); if (t > .16) leave(); },
     rise() { sink = 0; if (play('pour', 17, true)) go('land'); },
     land() { row = 'hop'; i = t < .08 ? 3 : 4; if (t > .18) go('idle', plan.length ? .16 : rnd(.15, .5)); },
-    pour() { sink = 0; if (play('pour', hold ? 26 : 17)) { scatter(3, .5); leave(); } },
-    crouch() { row = 'hop'; i = 0; if (t < .1) return; const p = where(), a = jump, L = laneOf(a.to); if (!L) return go('idle', .2); const x0 = p.x + p.nx * 9 * S, y0 = p.y + p.ny * 9 * S + 9 * S, d = Math.hypot(L.x + L.ux * a.s - x0, L.y + L.uy * a.s - y0); scatter(2, .5); fly(a.to, a.s, { x0: x0, y0: y0, T: clamp(d / 640, .34, .95), H: clamp(18 + d * .2, 24, 130) }); },
+    pour() { sink = 0; if (play('pour', hold ? 26 : 17)) leave(); },
+    crouch() { row = 'hop'; i = 0; if (t < .1) return; const p = where(), a = jump, L = laneOf(a.to); if (!L) return go('idle', .2); const x0 = p.x + p.nx * 9 * S, y0 = p.y + p.ny * 9 * S + 9 * S, d = Math.hypot(L.x + L.ux * a.s - x0, L.y + L.uy * a.s - y0); fly(a.to, a.s, { x0: x0, y0: y0, T: clamp(d / 640, .34, .95), H: clamp(18 + d * .2, 24, 130) }); },
     idle() { loop('idle', 9); if (!perch.deep && spooked()) return go('startle'); if (t > hold) decide(); },
     bored() { loop('idle', 7); const a = Math.PI * (1 - clamp(t / hold, 0, 1)); look = [Math.cos(a), -Math.sin(a)]; if (spooked()) return go('startle'); if (t > hold) move(); },
     glide() {
       const k = t / hold, was = s; loop('glide', 9); s = mix(s0, goal, 1 - Math.pow(1 - clamp(k, 0, 1), exit ? 1.2 : 2.2)); bits += Math.abs(s - was);
-      if (bits > 11 && k < .75) { bits = 0; streak(); }
+      if (bits > 70 && k < .7) { bits = 0; streak(); }
       if (exit !== 'off' && spooked()) { s = clamp(s, 0, lane.w); return go('startle'); }
       if (k < 1) return;
       if (exit === 'off') { exit = ''; return leave(rnd(.3, .9)); }
       if (exit === 'slip') { exit = ''; const p = where(); return fall(p.x, p.y, 'startle'); }
       const wall = s < 1 ? perch.bumpL : s > lane.w - 1 ? perch.bumpR : null;
-      if (wall) { nudge(wall, dir * 4, 0); scatter(3, .6); dir = -dir; return go('land'); }
+      if (wall) { nudge(wall, dir * 4, 0); scatter(1, .6); dir = -dir; return go('land'); }
       go('idle', rnd(.15, .6));
     },
-    shiver() { loop('shiver', 24); if (Math.floor(t / .11) !== Math.floor((t - .017) / .11)) scatter(1, .7); if (t > .5) go('idle', rnd(.2, .5)); },
+    shiver() { loop('shiver', 24); if (!bits && t > .2) { bits = 1; scatter(1, .7); } if (t > .5) go('idle', rnd(.2, .5)); },
     wave() { loop('wave', 7); if (t > hold) go('idle', .15); },
     startle() { play('startle', 16); if (t > .15) bolt(); },
     dash(dt) {
-      loop('dash', 15); s += dir * 330 * dt; bits += dt; if (bits > .06) { bits = 0; streak(); }
+      loop('dash', 15); s += dir * 330 * dt; bits += dt; if (bits > .16) { bits = 0; streak(); }
       const end = s <= 0 || s >= lane.w; s = clamp(s, 0, lane.w);
       if (end) { nudge(dir < 0 ? perch.bumpL : perch.bumpR, dir * 4, 0); return gap(body()) < 150 ? move() : go('tired', 1.5); }
       if (t > .7) go('tired', 1.5);
     },
     tired() { loop('tired', 7); if (t > hold) { tired = 0; go('idle', rnd(.3, .8)); } },
     caught() { sink = mix(from, 0, t / .08); if (t > .25) say(); if (play('splat', 12)) { rings = 0; go('talk'); } },
-    talk() { loop('idle', 8); if (t > rings) { rings = t + 1.9; call(); } if (t > 9) hush(); }
+    talk() { loop('idle', 8); if (!rings) { rings = 1; call(); } if (t > 9) hush(); }
   };
 
   function paint(dt, p) {
@@ -316,14 +320,12 @@
     const lx = (look[0] * p.ux + look[1] * p.uy) * dir, ly = -(look[0] * p.nx + look[1] * p.ny);
     g.setTransform(dir < 0 ? -1 : 1, 0, 0, 1, dir < 0 ? 35 : 0, 0); g.clearRect(-1, 0, FW + 2, FH);
     g.drawImage(sheet, i * FW, ROWS[r][0] * FH, FW, FH, 0, 0, FW, FH);
-    if (r === 'blink' || !f[0]) return;
+    if (r === 'blink') return;
+    const pin = r === 'startle' || r === 'splat' && i === 2;
     g.fillStyle = '#220618';
-    [[f[0], f[1], f[4] ? 7 : 5], [f[2], f[3], f[4] ? 5 : 3]].forEach(e => {
-      const n = e[2]; let ox, oy, k;
-      if (n === 3) { k = 1; ox = Math.round(lx * 1.2); oy = f[5] ? Math.max(0, Math.round(ly)) : Math.round(ly * 1.2); }
-      else if (n === 5) { k = 2; ox = clamp(Math.round(lx * 1.6 - .5), -2, 1); oy = f[5] ? 1 : clamp(Math.round(ly * 1.6 - .5), -2, 1); if ((ox === -2 || ox === 1) && (oy === -2 || oy === 1)) { if (f[5]) ox = ox < 0 ? -1 : 0; else oy = oy < 0 ? -1 : 0; } }
-      else { k = 3; ox = Math.round(lx * 1.8); oy = Math.round(ly * 1.8); if (Math.abs(ox) === 2 && oy) ox = Math.sign(ox); if (Math.abs(oy) === 2 && ox) oy = Math.sign(oy); ox--; oy--; }
-      g.fillRect(e[0] + ox, e[1] + oy, k, k);
+    [f[0], f[1]].forEach(e => {
+      let near = 1e9, q = null; e.at.forEach(c => { const d2 = Math.pow(c[0] - e.x - lx * 2.4, 2) + Math.pow(c[1] - e.y - ly * 1.7, 2); if (d2 < near) { near = d2; q = c; } });
+      if (q) g.fillRect(q[0] + (pin && lx > 0 ? 1 : 0), q[1] + (pin && ly > 0 ? 1 : 0), pin ? 1 : 2, pin ? 1 : 2);
     });
   }
   function place(dt) {
@@ -353,7 +355,7 @@
   function tick(now) {
     const dt = clamp((now - prev) / 1000, 0, .05); prev = now; t += dt; clock += dt; age += dt;
     if (layer.parentNode !== stage()) { drop(); return leave(.3); }          // the map went full screen, or came back
-    if (!note && !(perch && perch.deep && !air) && (watch += dt) > .2) { watch = 0; if (deep()) { scatter(5, .7); return leave(.15); } }
+    if (!note && !(perch && perch.deep && !air) && (watch += dt) > .2) { watch = 0; if (deep()) return leave(.15); }
     if (air) soar(dt);
     else if (hang) DO[mode](dt);
     else {
@@ -389,5 +391,5 @@
     const sit = () => { if (mode === 'gone') return; if (layer.parentNode !== stage()) stage().appendChild(layer); lane = laneOf(perch); if (!lane) { me.style.visibility = 'hidden'; drop(); return; } s = Math.max(0, lane.w - 10); place(0); };
     sit(); window.addEventListener('scroll', sit, true); window.addEventListener('resize', sit);
   };
-  sheet.src = '/assets/blob.png?v=20261231a';
+  sheet.src = '/assets/blob.png?v=20261231b';
 })();
