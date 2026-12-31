@@ -53,7 +53,7 @@
     { id: 'legend', w: 1.6, el: '.cmap-box', low: 1, l: 110, r: 142, bumpL: '.cmap-zoom', bumpR: '.cmap-full', map: 1 },
     { id: 'zoom', w: .8, el: '.cmap-zoom', map: 1 }, { id: 'full', w: 1, el: '.cmap-full', map: 1 },
     { id: 'title', w: .8, el: '.page-copy h1', text: 1 },
-    { id: 'users', w: 1.4, el: '.side-nav--users' }, { id: 'devs', w: 1.4, el: '.side-nav--devs' },
+    { id: 'users', w: 1.4, el: '.side-nav--users' }, { id: 'devs', w: 1.4, el: '.side-nav--devs', l: 136 },
     { id: 'floor', w: 2.4, floor: 1 }, { id: 'left', w: 1.6, wall: 1 }, { id: 'right', w: 1.6, wall: -1 },
     { id: 'outL', w: 0, out: -1 }, { id: 'outR', w: 0, out: 1 }      // clean off the side of the page
   ];
@@ -391,5 +391,5 @@
     const sit = () => { if (mode === 'gone') return; if (layer.parentNode !== stage()) stage().appendChild(layer); lane = laneOf(perch); if (!lane) { me.style.visibility = 'hidden'; drop(); return; } s = Math.max(0, lane.w - 10); place(0); };
     sit(); window.addEventListener('scroll', sit, true); window.addEventListener('resize', sit);
   };
-  sheet.src = '/assets/blob.png?v=20261231b';
+  sheet.src = '/assets/blob.png?v=20261231c';
 })();
