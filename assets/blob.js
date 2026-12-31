@@ -1,5 +1,6 @@
 /* A small pink visitor for the map page, only for looks. Every visitor gets it.
-   Fisher's is its favorite place. It shrinks to fit there, and goes there after it's caught. "Shoo" on its note keeps it there in that browser.
+   Fisher's is its favorite place. It shrinks to fit there, and goes there after it's caught. "Shoo" on its note keeps it there until the page is loaded again.
+   Every load starts it somewhere random, never at Fisher's.
    /map/?blob=off removes it in one browser. /map/?blob=on sets it loose again.
    To hide it from everyone, set EVERYONE to false.
    Its picture is blob.png, one row per mood. No libraries, no tracking. */
@@ -12,7 +13,7 @@
   const KEY = 'map-blob', ask = new URLSearchParams(location.search).get('blob');
   let kept = ask === null ? null : ask === 'off' ? 'off' : 'on';
   try { if (kept) localStorage.setItem(KEY, kept); else kept = localStorage.getItem(KEY); } catch (e) { /* storage blocked: the link still works, it just isn't remembered */ }
-  if (!(EVERYONE ? kept !== 'off' : kept === 'on' || kept === 'home') || !window.PointerEvent || !Element.prototype.animate) return;
+  if (!(EVERYONE ? kept !== 'off' : kept === 'on') || !window.PointerEvent || !Element.prototype.animate) return;
 
   // every mood: its row in the picture, and how many frames it has
   const ROWS = { idle: [0, 6], blink: [1, 6], glide: [2, 4], hop: [3, 5], pour: [4, 5], startle: [5, 2], dash: [6, 2], splat: [7, 5], tired: [8, 4], shiver: [9, 2], wave: [10, 4] };
@@ -111,7 +112,7 @@
   let mode = 'away', t = 0, clock = 0, prev = 0, raf = 0, timer = 0, row = 'idle', i = 0;
   let perch = null, lane = null, s = 0, s0 = 0, dir = 1, sink = 0, from = 0, hold = 1, age = 0, stay = 3, goal = 0, exit = '', outY = 0, ran = -9e9, tired = 0, bits = 0, turns = 0, peek = 0;
   let last = ['', '', ''], plan = [], jump = null, air = null, hang = null, busy = -9e9, note = null, lid = 2, first = true;
-  let size = 1, homed = kept === 'home' ? 'keep' : '';   // 'rest': catching its breath at home. 'keep': shooed, so it stays there
+  let size = 1, homed = '';   // 'rest': catching its breath at home. 'keep': shooed, so it stays there for the rest of the visit
   const HOME = spot('home');
   const mouse = { x: -9999, y: -9999, at: -9999, v: 0 };
   const go = (m, h) => { mode = m; t = 0; clock = 0; from = sink; s0 = s; hold = h || 0; bits = 0; };
@@ -164,7 +165,7 @@
     if (note) return;
     note = make('div', 'blob-note', layer); layer.style.zIndex = 60;   // over the phone menu tabs while it's up
     note.innerHTML = '<i class="blob-tail"></i><p></p><button type="button" tabindex="-1">shoo</button>'; note.querySelector('p').textContent = LINE;
-    note.querySelector('button').addEventListener('click', () => { try { localStorage.setItem(KEY, 'home'); } catch (e) { /* home for this visit only */ } drop(); retreat('keep'); });
+    note.querySelector('button').addEventListener('click', () => { drop(); retreat('keep'); });
     pin();
     if (!calm) { const at = note.style.transform; note.animate([{ transform: at + ' scale(.5)', opacity: 0 }, { transform: at + ' scale(1.06)', opacity: 1 }, { transform: at, opacity: 1 }], { duration: 170, easing: 'steps(4)' }); }
   }
@@ -344,7 +345,7 @@
     lane = null; let q = homed ? [HOME, laneOf(HOME)] : deep() ? [spot('deep'), laneOf(spot('deep'))] : null;
     if (homed && !q[1]) { if (homed === 'keep') return leave(1); homed = ''; return leave(rnd(4, 8)); }     // home is out of view
    
-    if (!q || !q[1]) { const o = options(); q = first && laneOf(SPOTS[0]) ? [SPOTS[0], laneOf(SPOTS[0])] : o.length ? pick(o) : null; }
+    if (!q || !q[1]) { const o = options().filter(e => !first || !e[0].home); q = o.length ? pick(o) : null; }
     if (!q) return leave(1);
     first = false; perch = q[0]; lane = q[1]; last = [last[1], last[2], perch.id]; age = 0; stay = linger(perch); size = perch.home ? TINY : 1; s = rnd(0, lane.w); dir = one([1, -1]); sink = 0; peek = 0; turns = 0; exit = '';
     const r = Math.random();
