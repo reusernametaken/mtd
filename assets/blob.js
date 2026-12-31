@@ -394,5 +394,5 @@
     const sit = () => { if (mode === 'gone') return; if (layer.parentNode !== stage()) stage().appendChild(layer); lane = laneOf(perch); if (!lane) { me.style.visibility = 'hidden'; drop(); return; } s = Math.max(0, lane.w - 10); place(0); };
     sit(); window.addEventListener('scroll', sit, true); window.addEventListener('resize', sit);
   };
-  sheet.src = '/assets/blob.png?v=20261231f';
+  sheet.src = '/assets/blob.png?v=20261231g';
 })();
