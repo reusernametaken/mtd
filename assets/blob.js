@@ -14,7 +14,7 @@
   if (!(EVERYONE ? kept !== 'off' : kept === 'on') || !window.PointerEvent || !Element.prototype.animate) return;
 
   // every frame: where the left pupil may sit, where the right one may (two characters a spot: column, row), then the tip of the straw
-  const ROWS = {idle:[0,[["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",25,6],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",26,7],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",26,7],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",25,5]]],blink:[1,[["","",25,6],["","",26,6],["","",26,7],["","",26,7],["","",26,6],["","",25,5]]],glide:[2,[["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,7],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,7],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,7]]],hop:[3,[["bmcmdm","kmlmmm",28,12],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",23,3],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",24,4],["bmcmdm","kmlmmm",29,12],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",25,5]]],pour:[4,[["akbkblckcldkdlel","jlkkkllkllmkmlnk",27,10],["","",27,16],["","",25,21],["","",0,0],["","",0,0]]],startle:[5,[["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",24,4],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",23,3]]],dash:[6,[["ckdkdlekelfkflgl","llmkmlnknlokolpk",26,9],["ckdkdlekelfkflgl","llmkmlnknlokolpk",25,9]]],splat:[7,[["","",30,15],["","",28,13],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",23,3],["akbkblckcldkdlel","jlkkkllkllmkmlnk",27,8],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6]]],tired:[8,[["blcldlel","jlklllml",29,11],["blcldlel","jlklllml",29,11],["blcldlel","jlklllml",29,10],["blcldlel","jlklllml",28,9]]],shiver:[9,[["","",24,6],["","",27,6]]],wave:[10,[["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",25,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",26,7],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",25,5]]]};
+  const ROWS = {idle:[0,[["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",25,6],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",26,7],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",26,7],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",25,5]]],blink:[1,[["","",25,6],["","",26,6],["","",26,7],["","",26,7],["","",26,6],["","",25,5]]],glide:[2,[["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,7],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,7],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,7]]],hop:[3,[["bmcmdm","kmlmmm",28,12],["bhbichcicjdhdidjeiej","jijjkhkikjlhliljmhmi",23,3],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",24,4],["bmcmdm","kmlmmm",29,12],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",25,5]]],pour:[4,[["akbkblckcldkdlel","jlkkkllkllmkmlnk",27,10],["","",27,16],["","",25,21],["","",0,0],["","",0,0]]],startle:[5,[["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",24,4],["bhbichcicjdhdidjeiej","jijjkhkikjlhliljmhmi",23,3]]],dash:[6,[["ckdkdlekelfkflgl","llmkmlnknlokolpk",26,9],["ckdkdlekelfkflgl","llmkmlnknlokolpk",25,9]]],splat:[7,[["","",30,15],["","",28,13],["bhbichcicjdhdidjeiej","jijjkhkikjlhliljmhmi",23,3],["akbkblckcldkdlel","jlkkkllkllmkmlnk",27,8],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6]]],tired:[8,[["blcldlel","jlklllml",29,11],["blcldlel","jlklllml",29,11],["blcldlel","jlklllml",29,10],["blcldlel","jlklllml",28,9]]],shiver:[9,[["","",24,6],["","",27,6]]],wave:[10,[["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",26,6],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",25,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",26,7],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",25,5]]]};
   Object.keys(ROWS).forEach(k => ROWS[k][1].forEach(f => [0, 1].forEach(e => {
     const P = (f[e].match(/../g) || []).map(q => [parseInt(q[0], 36), parseInt(q[1], 36)]), n = P.length || 1;
     f[e] = { at: P, x: P.reduce((a, q) => a + q[0], 0) / n, y: P.reduce((a, q) => a + q[1], 0) / n };
@@ -323,10 +323,13 @@
     if (r === 'blink') return;
     const pin = r === 'startle' || r === 'splat' && i === 2;
     g.fillStyle = '#220618';
-    [f[0], f[1]].forEach(e => {
-      let near = 1e9, q = null; e.at.forEach(c => { const d2 = Math.pow(c[0] - e.x - lx * 2.4, 2) + Math.pow(c[1] - e.y - ly * 1.7, 2); if (d2 < near) { near = d2; q = c; } });
-      if (q) g.fillRect(q[0] + (pin && lx > 0 ? 1 : 0), q[1] + (pin && ly > 0 ? 1 : 0), pin ? 1 : 2, pin ? 1 : 2);
-    });
+    let near = 1e9, q = null;                    // both pupils on the same row, so his eyes always agree
+    f[0].at.forEach(a => f[1].at.forEach(b => {
+      if (a[1] !== b[1]) return;
+      const d2 = Math.pow(a[0] - f[0].x - lx * 2.4, 2) + Math.pow(b[0] - f[1].x - lx * 2.4, 2) + 2 * Math.pow(a[1] - (f[0].y + f[1].y) / 2 - ly * 1.7, 2);
+      if (d2 < near) { near = d2; q = [a, b]; }
+    }));
+    if (q) q.forEach(c => g.fillRect(c[0] + (pin && lx > 0 ? 1 : 0), c[1] + (pin && ly > 0 ? 1 : 0), pin ? 1 : 2, pin ? 1 : 2));
   }
   function place(dt) {
     const p = where();
@@ -391,5 +394,5 @@
     const sit = () => { if (mode === 'gone') return; if (layer.parentNode !== stage()) stage().appendChild(layer); lane = laneOf(perch); if (!lane) { me.style.visibility = 'hidden'; drop(); return; } s = Math.max(0, lane.w - 10); place(0); };
     sit(); window.addEventListener('scroll', sit, true); window.addEventListener('resize', sit);
   };
-  sheet.src = '/assets/blob.png?v=20261231c';
+  sheet.src = '/assets/blob.png?v=20261231d';
 })();
