@@ -1,5 +1,5 @@
 /* A small pink visitor for the map page, only for looks. Every visitor gets it.
-   Fisher's is its favorite place. It shrinks to fit there, and goes there after it's caught. "Shoo" on its note keeps it there until the page is loaded again.
+   Fisher's is its favorite place. It shrinks to fit there, and goes there after it's caught. "filter" on its note keeps it there until the page is loaded again.
    Every load starts it somewhere random, never at Fisher's.
    /map/?blob=off removes it in one browser. /map/?blob=on sets it loose again.
    To hide it from everyone, set EVERYONE to false.
@@ -112,7 +112,7 @@
   let mode = 'away', t = 0, clock = 0, prev = 0, raf = 0, timer = 0, row = 'idle', i = 0;
   let perch = null, lane = null, s = 0, s0 = 0, dir = 1, sink = 0, from = 0, hold = 1, age = 0, stay = 3, goal = 0, exit = '', outY = 0, ran = -9e9, tired = 0, bits = 0, turns = 0, peek = 0;
   let last = ['', '', ''], plan = [], jump = null, air = null, hang = null, busy = -9e9, note = null, lid = 2, first = true;
-  let size = 1, homed = '';   // 'rest': catching its breath at home. 'keep': shooed, so it stays there for the rest of the visit
+  let size = 1, homed = '';   // 'rest': catching its breath at home. 'keep': filtered, so it stays there for the rest of the visit
   const HOME = spot('home');
   const mouse = { x: -9999, y: -9999, at: -9999, v: 0 };
   const go = (m, h) => { mode = m; t = 0; clock = 0; from = sink; s0 = s; hold = h || 0; bits = 0; };
@@ -164,7 +164,7 @@
   function say() {
     if (note) return;
     note = make('div', 'blob-note', layer); layer.style.zIndex = 60;   // over the phone menu tabs while it's up
-    note.innerHTML = '<i class="blob-tail"></i><p></p><button type="button" tabindex="-1">shoo</button>'; note.querySelector('p').textContent = LINE;
+    note.innerHTML = '<i class="blob-tail"></i><p></p><button type="button" tabindex="-1">filter</button>'; note.querySelector('p').textContent = LINE;
     note.querySelector('button').addEventListener('click', () => { drop(); retreat('keep'); });
     pin();
     if (!calm) { const at = note.style.transform; note.animate([{ transform: at + ' scale(.5)', opacity: 0 }, { transform: at + ' scale(1.06)', opacity: 1 }, { transform: at, opacity: 1 }], { duration: 170, easing: 'steps(4)' }); }
