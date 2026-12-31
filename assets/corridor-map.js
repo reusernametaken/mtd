@@ -10,8 +10,9 @@
   const WORD = { G: 'should work', Y: 'might work', R: 'blocked' };
   const N = D.N, id = {};
   N.forEach((n, i) => { if (n.i) id[n.i] = i; });
-  const cls = (m, clr) => m >= 20 && clr > -25 ? 'G' : m >= -10 ? 'Y' : 'R';   // ground clearly in the way is never green
-  const L = D.R.map((r, k) => ({ k, a: r[0], b: r[1], m: r[2], mi: r[3], clr: r[4], cd: r[5], ea: r[6], eb: r[7], c: cls(r[2], r[4]) }));
+  const TREES = new Set([10,54,55,56,83,100,101,108,110,117,141,144,148,149,152,153,160,161,162,163,164,165,168,176,179,187,193,196,198,199,200,201,202,203,204,205,206,208,209,210,211,214,215,217,218]);   // lines that would leave or arrive through standing trees
+  const cls = (m, clr, k) => m >= 20 && clr > -25 && !TREES.has(k) ? 'G' : m >= -10 ? 'Y' : 'R';   // ground or trees clearly in the way is never green
+  const L = D.R.map((r, k) => ({ k, a: r[0], b: r[1], m: r[2], mi: r[3], clr: r[4], cd: r[5], ea: r[6], eb: r[7], c: cls(r[2], r[4], k) }));
   const between = (a, b) => L.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
   const ROUTE = [KNET, id.bross, id.chauncey, id.fishers];
   const RL = ROUTE.slice(1).map((b, i) => between(ROUTE[i], b));
@@ -114,7 +115,7 @@
     const ty = sy(ea + (eb - ea) * cd / l.mi - l.clr), ft = comma(Math.round(Math.abs(l.clr) / 10) * 10), where = (Math.round(cd * 10) / 10) + ' miles from ' + nm(A);
     const say = Math.abs(l.clr) < 25 ? 'The line just grazes the ground, ' + where + '.' : l.clr > 0 ? 'The line clears the ground by about ' + ft + ' ft at its tightest, ' + where + '.' : 'The ground rises about ' + ft + ' ft into the line, ' + where + '.' + (l.c === 'Y' ? ' Signals can bend over a ridge, so it isn\u2019t a no.' : '');
     return '<svg viewBox="0 0 ' + w + ' ' + ht + '" role="img" aria-label="Side view of the ground between ' + esc(nm(A)) + ' and ' + esc(nm(B)) + '"><path d="' + d + '" fill="#c9b48f" stroke="#8A6A44" stroke-width="1.5"/><line x1="' + sx(0) + '" y1="' + sy(ea) + '" x2="' + sx(l.mi) + '" y2="' + sy(eb) + '" stroke="#fff" stroke-width="7"/><line x1="' + sx(0) + '" y1="' + sy(ea) + '" x2="' + sx(l.mi) + '" y2="' + sy(eb) + '" stroke="' + C[l.c] + '" stroke-width="4"/><circle cx="' + sx(cd) + '" cy="' + ty + '" r="5.5" fill="#fff" stroke="' + INK + '" stroke-width="2.4"/></svg>' +
-      '<p><strong>' + esc(nm(A)) + ' to ' + esc(nm(B)) + ': ' + WORD[l.c] + '.</strong> ' + l.mi + ' miles. ' + say + '</p>';
+      '<p><strong>' + esc(nm(A)) + ' to ' + esc(nm(B)) + ': ' + WORD[l.c] + '.</strong> ' + l.mi + ' miles. ' + say + (TREES.has(l.k) ? ' Trees could block it.' : '') + '</p>';
   }
   const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   function panel() {
