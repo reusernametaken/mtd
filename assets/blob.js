@@ -14,12 +14,8 @@
   try { if (kept) localStorage.setItem(KEY, kept); else kept = localStorage.getItem(KEY); } catch (e) { /* storage blocked: the link still works, it just isn't remembered */ }
   if (!(EVERYONE ? kept !== 'off' : kept === 'on' || kept === 'home') || !window.PointerEvent || !Element.prototype.animate) return;
 
-  // every frame: where the left pupil may sit, where the right one may (two characters a spot: column, row), then the tip of the straw
-  const ROWS = {idle:[0,[["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,6],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",23,4]]],blink:[1,[["","",23,5],["","",23,5],["","",23,6],["","",23,6],["","",23,5],["","",23,4]]],glide:[2,[["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",22,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",22,6],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",22,5],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",22,6]]],hop:[3,[["bmcmdm","kmlmmm",28,11],["bhbichcicjdhdidjeiej","jijjkhkikjlhliljmhmi",23,2],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",23,3],["bmcmdm","kmlmmm",28,11],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",23,4]]],pour:[4,[["akbkblckcldkdlel","jlkkkllkllmkmlnk",23,7],["","",27,13],["","",24,19],["","",0,0],["","",0,0]]],startle:[5,[["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",23,3],["bhbichcicjdhdidjeiej","jijjkhkikjlhliljmhmi",23,2]]],dash:[6,[["ckdkdlekelfkflgl","llmkmlnknlokolpk",20,8],["ckdkdlekelfkflgl","llmkmlnknlokolpk",20,8]]],splat:[7,[["","",27,15],["","",28,12],["bhbichcicjdhdidjeiej","jijjkhkikjlhliljmhmi",23,2],["akbkblckcldkdlel","jlkkkllkllmkmlnk",23,7],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5]]],tired:[8,[["blcldlel","jlklllml",27,10],["blcldlel","jlklllml",27,10],["blcldlel","jlklllml",27,9],["blcldlel","jlklllml",27,9]]],shiver:[9,[["","",23,5],["","",24,5]]],wave:[10,[["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,6],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",23,4]]]};
-  Object.keys(ROWS).forEach(k => ROWS[k][1].forEach(f => [0, 1].forEach(e => {
-    const P = (f[e].match(/../g) || []).map(q => [parseInt(q[0], 36), parseInt(q[1], 36)]), n = P.length || 1;
-    f[e] = { at: P, x: P.reduce((a, q) => a + q[0], 0) / n, y: P.reduce((a, q) => a + q[1], 0) / n };
-  })));
+  // every mood: its row in the picture, and how many frames it has
+  const ROWS = { idle: [0, 6], blink: [1, 6], glide: [2, 4], hop: [3, 5], pour: [4, 5], startle: [5, 2], dash: [6, 2], splat: [7, 5], tired: [8, 4], shiver: [9, 2], wave: [10, 4] };
   const FW = 36, FH = 32, BASE = 29, MID = 17.5, TALL = 27;
   const dpr = window.devicePixelRatio || 1, S = Math.max(1, Math.round(1.8 * dpr)) / dpr;   // whole screen pixels, so it stays crisp
   const DOT = Math.round(S * dpr), TINY = Math.max(1, Math.round(DOT * .42)) / DOT, whole = z => Math.max(1, Math.round(z * DOT)) / DOT;   // it shrinks a screen pixel at a time
@@ -113,14 +109,15 @@
 
   // ---- state
   let mode = 'away', t = 0, clock = 0, prev = 0, raf = 0, timer = 0, row = 'idle', i = 0;
-  let perch = null, lane = null, s = 0, s0 = 0, dir = 1, sink = 0, from = 0, hold = 1, age = 0, stay = 3, goal = 0, exit = '', outY = 0, ran = -9e9, tired = 0, bits = 0, rings = 0, turns = 0, peek = 0;
-  let last = ['', '', ''], plan = [], jump = null, air = null, hang = null, busy = -9e9, note = null, look = [0, 0], lookFor = 0, lid = 2, first = true;
+  let perch = null, lane = null, s = 0, s0 = 0, dir = 1, sink = 0, from = 0, hold = 1, age = 0, stay = 3, goal = 0, exit = '', outY = 0, ran = -9e9, tired = 0, bits = 0, turns = 0, peek = 0;
+  let last = ['', '', ''], plan = [], jump = null, air = null, hang = null, busy = -9e9, note = null, lid = 2, first = true;
   let size = 1, homed = kept === 'home' ? 'keep' : '';   // 'rest': catching its breath at home. 'keep': shooed, so it stays there
   const HOME = spot('home');
   const mouse = { x: -9999, y: -9999, at: -9999, v: 0 };
   const go = (m, h) => { mode = m; t = 0; clock = 0; from = sink; s0 = s; hold = h || 0; bits = 0; };
-  const loop = (r, fps) => { row = r; i = Math.floor(clock * fps) % ROWS[r][1].length; };
-  const play = (r, fps, back) => { const n = ROWS[r][1].length, k = Math.floor(clock * fps); row = r; i = Math.min(n - 1, k); if (back) i = n - 1 - i; return k >= n; };
+  const parked = () => !air && !hang && perch && (perch.home || perch.deep);
+  const loop = (r, fps) => { row = r; i = Math.floor(clock * fps) % ROWS[r][1]; };
+  const play = (r, fps, back) => { const n = ROWS[r][1], k = Math.floor(clock * fps); row = r; i = Math.min(n - 1, k); if (back) i = n - 1 - i; return k >= n; };
   function where() {                             // feet, and which way is up
     const p = hang || air; if (p) return { x: p.x, y: p.y, ux: 1, uy: 0, nx: 0, ny: -1, rot: 0 };
     return { x: lane.x + lane.ux * s, y: lane.y + lane.uy * s, ux: lane.ux, uy: lane.uy, nx: lane.uy, ny: -lane.ux, rot: lane.rot };
@@ -147,22 +144,18 @@
     d.style.cssText = 'width:' + w + 'px;height:' + S + 'px;transform-origin:0 0;background:#FFA4D0';
     d.animate([{ transform: at, opacity: .8 }, { transform: at + ' scaleX(.3)', opacity: 0 }], { duration: 500, easing: 'ease-in' }).onfinish = () => d.remove();
   }
-  function ring(x0, y0, whole) {                 // radio arcs off the straw, or a ring round a pin
+  function ring(x0, y0) {                 // a ring round a pin
     const n = 41, c = make('canvas', 'blob-ring', layer), q = c.getContext('2d'); let k = 0;
     c.width = c.height = n; c.style.width = c.style.height = n * S + 'px'; c.style.transform = 'translate(' + snap(x0 - n * S / 2) + 'px,' + snap(y0 - n * S / 2) + 'px)';
     const step = () => {
       q.clearRect(0, 0, n, n); q.fillStyle = '#EC8E43';
       [5, 9, 13].forEach((R, j) => {
         if (k < j || k > j + 2) return; q.globalAlpha = 1 - (k - j) * .25;
-        for (let a = 0; a < 360; a += 3) { const z = a * Math.PI / 180; if (whole || Math.abs(Math.cos(z)) > .72) q.fillRect(Math.round(20 + R * Math.cos(z)), Math.round(20 + R * Math.sin(z)), whole ? 1 : 2, 1); }
+        for (let a = 0; a < 360; a += 3) { const z = a * Math.PI / 180; q.fillRect(Math.round(20 + R * Math.cos(z)), Math.round(20 + R * Math.sin(z)), 1, 1); }
       });
       if (++k > 5) c.remove(); else setTimeout(step, 85);
     };
     step();
-  }
-  function call() {
-    const f = ROWS[row][1][i]; if (!f[2]) return;
-    const p = where(), a = ((dir < 0 ? 34 - f[2] : f[2]) + .5 - MID) * S * size, h = ((BASE - f[3] - .5) * S - sink) * size; ring(p.x + p.ux * a + p.nx * h, p.y + p.uy * a + p.ny * h);
   }
   const nudge = (e, a, b) => { e = typeof e === 'string' ? $(e) : e; if (e) e.animate({ translate: ['0 0', a + 'px ' + b + 'px', '0 0'] }, { duration: 220, easing: 'ease-out' }); };
 
@@ -177,7 +170,7 @@
   }
   function pin() {                               // keep the note beside it, on screen
     const w = note.offsetWidth, h = note.offsetHeight, vw = document.documentElement.clientWidth, b = body(), tail = note.firstChild;
-    const nx = clamp(b.x - w * .42, 8, vw - w - 8), up = b.y - 17 * S - h - 9, over = up > 6, ny = over ? up : Math.min(b.y + 15 * S, window.innerHeight - h - 8);
+    const nx = clamp(b.x - w * .42, 8, vw - w - 8), up = b.y - 9 * S - h - 9, over = up > 6, ny = over ? up : Math.min(b.y + 15 * S, window.innerHeight - h - 8);
     note.style.transform = 'translate(' + snap(nx) + 'px,' + snap(ny) + 'px)';
     tail.className = 'blob-tail' + (over ? '' : ' is-up'); tail.style.left = clamp(b.x - nx - 7, 10, w - 26) + 'px'; tail.style.top = over ? h - 9 + 'px' : '-7px';
   }
@@ -242,7 +235,7 @@
     const same = p === perch; perch = p; lane = L; s = clamp(at, 0, L.w); sink = 0; size = p.home ? TINY : 1;
     if (!same) { last = [last[1], last[2], p.id]; age = 0; stay = linger(p); turns = 0; }
     go('land'); if (!same && !p.pin) scatter(1, .5);
-    if (p.pin && !same) { const b = mark(p.pin); if (b) ring(b.left + b.width / 2, b.top + b.height / 2, true); }
+    if (p.pin && !same) { const b = mark(p.pin); if (b) ring(b.left + b.width / 2, b.top + b.height / 2); }
     if (p.el && !p.low && !p.text) nudge(p.el, 0, 2);
   }
   function move() {                              // done here: go somewhere else
@@ -259,7 +252,6 @@
       if (age > stay) { homed = ''; return move(); }
       turns++; const n = homed === 'keep' ? 9 : 5;                              // mostly just happy to be there
       if (turns % n === 1) return go('wave', 1.3);
-      if (turns % n === 3) return leap(perch, 0);
       return go('idle', rnd(.7, 1.8));
     }
     if (plan.length) {
@@ -267,7 +259,7 @@
       if (n === 'over') { const q = SPOTS.filter(e => /^banner|^right/.test(e.id)).map(e => [e, laneOf(e)]).filter(e => e[1]); p = q.length ? one(q)[0] : null; }
       if (p && leap(p)) return; plan = [];
     }
-    if (perch.deep) { turns++; if (turns % 3 === 1) return go('wave', 1.5); if (turns % 3 === 2) return leap(perch, 0); return go('idle', rnd(.4, .8)); }
+    if (perch.deep) { turns++; if (turns % 3 === 1) return go('wave', 1.5); return go('idle', rnd(.4, .8)); }
     if (age > stay) return Math.random() < .3 ? go('bored', .75) : move();
     const r = Math.random();
     if (r < .52 && lane.w > 30) {
@@ -291,8 +283,8 @@
     go(perch.floor || perch.pin || perch.at ? 'pour' : 'duck', 1);
   }
   const DO = {
-    scope() {                                    // the straw comes up like a periscope, then the eyes
-      loop('idle', 8); sink = S * (t < .2 ? mix(TALL, 19, ease(t / .2)) : t < .7 ? 19 : mix(19, 4, ease((t - .7) / .2)));
+    scope() {                                    // the top of its head comes up, then the eyes
+      loop('idle', 8); sink = S * (t < .2 ? mix(TALL, 11, ease(t / .2)) : t < .7 ? 11 : mix(11, 4, ease((t - .7) / .2)));
       if (!peek && t > .45) { peek = 1; dir = -dir; }
       if (t > .15 && spooked()) return go('duck');
       if (t > hold) go(Math.random() < .2 ? 'duck' : 'climb');
@@ -303,8 +295,8 @@
     land() { row = 'hop'; i = t < .08 ? 3 : 4; if (t > .18) go('idle', plan.length ? .16 : rnd(.15, .5)); },
     pour() { sink = 0; if (play('pour', hold ? 26 : 17)) leave(); },
     crouch() { row = 'hop'; i = 0; if (t < .1) return; const p = where(), a = jump, L = laneOf(a.to); if (!L) return go('idle', .2); const x0 = p.x + p.nx * 9 * S, y0 = p.y + p.ny * 9 * S + 9 * S, d = Math.hypot(L.x + L.ux * a.s - x0, L.y + L.uy * a.s - y0); fly(a.to, a.s, { x0: x0, y0: y0, T: clamp(d / 640, a.to.home && !perch.home ? .8 : .34, .95), H: clamp(18 + d * .2, 24, 130) }); },
-    idle() { loop('idle', 9); if (!perch.deep && !perch.home && spooked()) return go('startle'); if (t > hold) decide(); },
-    bored() { loop('idle', 7); const a = Math.PI * (1 - clamp(t / hold, 0, 1)); look = [Math.cos(a), -Math.sin(a)]; if (spooked()) return go('startle'); if (t > hold) move(); },
+    idle() { loop('idle', 9); if (parked()) i = 0; if (!perch.deep && !perch.home && spooked()) return go('startle'); if (t > hold) decide(); },
+    bored() { loop('idle', 7); if (spooked()) return go('startle'); if (t > hold) move(); },
     glide() {
       const k = t / hold, was = s; loop('glide', 9); s = mix(s0, goal, 1 - Math.pow(1 - clamp(k, 0, 1), exit ? 1.2 : 2.2)); bits += Math.abs(s - was);
       if (bits > 70 && k < .7) { bits = 0; streak(); }
@@ -317,7 +309,7 @@
       go('idle', rnd(.15, .6));
     },
     shiver() { loop('shiver', 24); if (!bits && t > .2) { bits = 1; scatter(1, .7); } if (t > .5) go('idle', rnd(.2, .5)); },
-    wave() { loop('wave', 7); if (t > hold) go('idle', .15); },
+    wave() { loop('wave', 7); if (parked()) i %= 2; if (t > hold) go('idle', .15); },
     startle() { play('startle', 16); if (t > .15) bolt(); },
     dash(dt) {
       loop('dash', 15); s += dir * 330 * dt; bits += dt; if (bits > .16) { bits = 0; streak(); }
@@ -326,40 +318,23 @@
       if (t > .7) go('tired', 1.5);
     },
     tired() { loop('tired', 7); if (t > hold) { tired = 0; go('idle', rnd(.3, .8)); } },
-    caught() { sink = mix(from, 0, t / .08); if (t > .25) say(); if (play('splat', 12)) { rings = 0; go('talk'); } },
-    talk() { loop('idle', 8); if (!rings) { rings = 1; call(); } if (t > 9) hush(); }
+    caught() { sink = mix(from, 0, t / .08); if (t > .25) say(); if (play('splat', 12)) go('talk'); },
+    talk() { loop('idle', 8); if (t > 9) hush(); }
   };
 
-  function paint(dt, p) {
-    const f = ROWS[row][1][i]; let r = row;
+  function paint(dt) {
+    let r = row;
     lid -= dt; if (lid < -.12) lid = rnd(1.4, 4.5);
     if (lid < 0 && row === 'idle') r = 'blink';
-    const b = body(), dx = mouse.x - b.x, dy = mouse.y - b.y, d = Math.hypot(dx, dy) || 1;
-    if (mode === 'bored') { /* rolling its eyes */ }
-    else if (air) look = [Math.sign(air.x1 - air.x0), air.y1 > air.y ? .7 : -.5];
-    else if (performance.now() - mouse.at < 5000 && d < 620) look = [dx / d, dy / d];
-    else if ((lookFor -= dt) < 0) { lookFor = rnd(.5, 1.6); look = Math.random() < .25 ? [0, 0] : [rnd(-1, 1), rnd(-.8, .8)]; }
-    if (mode === 'dash') look = [-dir * p.ux, -dir * p.uy];
-    const lx = (look[0] * p.ux + look[1] * p.uy) * dir, ly = -(look[0] * p.nx + look[1] * p.ny);
     g.setTransform(dir < 0 ? -1 : 1, 0, 0, 1, dir < 0 ? 35 : 0, 0); g.clearRect(-1, 0, FW + 2, FH);
     g.drawImage(sheet, i * FW, ROWS[r][0] * FH, FW, FH, 0, 0, FW, FH);
-    if (r === 'blink') return;
-    const pin = r === 'startle' || r === 'splat' && i === 2;
-    g.fillStyle = '#220618';
-    let near = 1e9, q = null;                    // both pupils on the same row, so his eyes always agree
-    f[0].at.forEach(a => f[1].at.forEach(b => {
-      if (a[1] !== b[1]) return;
-      const d2 = Math.pow(a[0] - f[0].x - lx * 2.4, 2) + Math.pow(b[0] - f[1].x - lx * 2.4, 2) + 2 * Math.pow(a[1] - (f[0].y + f[1].y) / 2 - ly * 1.7, 2);
-      if (d2 < near) { near = d2; q = [a, b]; }
-    }));
-    if (q) q.forEach(c => g.fillRect(c[0] + (pin && lx > 0 ? 1 : 0), c[1] + (pin && ly > 0 ? 1 : 0), pin ? 1 : 2, pin ? 1 : 2));
   }
   function place(dt) {
     const p = where();
     const ox = MID * S * (1 - size), oy = BASE * S * (1 - size);                 // keeps its edges on whole screen pixels at every size
     me.style.transform = 'translate(' + (snap(p.x - MID * S * size) - ox) + 'px,' + (snap(p.y - BASE * S * size) - oy) + 'px)' + (p.rot ? ' rotate(' + p.rot + 'deg)' : '') + (size < 1 ? ' scale(' + size + ')' : '');
     hit.style.pointerEvents = homed || perch.home ? 'none' : '';                 // at home it never gets between a finger and the pin
-    inner.style.transform = 'translateY(' + snap(sink) + 'px)'; paint(dt, p); if (note) pin(); me.style.visibility = 'visible';
+    inner.style.transform = 'translateY(' + snap(sink) + 'px)'; paint(dt); if (note) pin(); me.style.visibility = 'visible';
   }
   const stage = () => $('dialog[open]') || document.body;
   function leave(n) { me.style.visibility = 'hidden'; mode = 'away'; air = hang = null; plan = []; cancelAnimationFrame(raf); clearTimeout(timer); timer = setTimeout(enter, (n || rnd(AWAY[0], AWAY[1])) * 1000); }
@@ -429,5 +404,5 @@
     mode = 'still'; still();
     window.addEventListener('scroll', sit, true); window.addEventListener('resize', sit); setInterval(() => { if (perch.home) sit(); }, 200);
   };
-  sheet.src = '/assets/blob.png?v=20261231g';
+  sheet.src = '/assets/blob.png?v=20261231k';
 })();
