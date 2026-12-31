@@ -1,17 +1,18 @@
 /* A small pink visitor for the map page, only for looks. Every visitor gets it.
-   /map/?blob=off sends it away in one browser, and so does "shoo" on its note. /map/?blob=on brings it back.
+   Fisher's is its favorite place. It shrinks to fit there, and goes there after it's caught. "Shoo" on its note keeps it there in that browser.
+   /map/?blob=off removes it in one browser. /map/?blob=on sets it loose again.
    To hide it from everyone, set EVERYONE to false.
    Its picture is blob.png, one row per mood. No libraries, no tracking. */
 (function () {
   'use strict';
   const EVERYONE = true;
-  const LINE = 'Let\u2019s mesh a divide or two.';
+  const LINE = 'Let\u2019s mesh a divide or two.\u00A0\u{1F3F3}\uFE0F\u200D\u{1F308}';
   const AWAY = [.3, 1.3], STAY = [1.5, 4];   // seconds out of sight, seconds in any one place
 
   const KEY = 'map-blob', ask = new URLSearchParams(location.search).get('blob');
   let kept = ask === null ? null : ask === 'off' ? 'off' : 'on';
   try { if (kept) localStorage.setItem(KEY, kept); else kept = localStorage.getItem(KEY); } catch (e) { /* storage blocked: the link still works, it just isn't remembered */ }
-  if (!(EVERYONE ? kept !== 'off' : kept === 'on') || !window.PointerEvent || !Element.prototype.animate) return;
+  if (!(EVERYONE ? kept !== 'off' : kept === 'on' || kept === 'home') || !window.PointerEvent || !Element.prototype.animate) return;
 
   // every frame: where the left pupil may sit, where the right one may (two characters a spot: column, row), then the tip of the straw
   const ROWS = {idle:[0,[["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,6],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",23,4]]],blink:[1,[["","",23,5],["","",23,5],["","",23,6],["","",23,6],["","",23,5],["","",23,4]]],glide:[2,[["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",22,6],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",22,6],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",22,5],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",22,6]]],hop:[3,[["bmcmdm","kmlmmm",28,11],["bhbichcicjdhdidjeiej","jijjkhkikjlhliljmhmi",23,2],["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",23,3],["bmcmdm","kmlmmm",28,11],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",23,4]]],pour:[4,[["akbkblckcldkdlel","jlkkkllkllmkmlnk",23,7],["","",27,13],["","",24,19],["","",0,0],["","",0,0]]],startle:[5,[["ahbhbichcicjdhdidjeiej","jijjkhkikjlhliljmhminh",23,3],["bhbichcicjdhdidjeiej","jijjkhkikjlhliljmhmi",23,2]]],dash:[6,[["ckdkdlekelfkflgl","llmkmlnknlokolpk",20,8],["ckdkdlekelfkflgl","llmkmlnknlokolpk",20,8]]],splat:[7,[["","",27,15],["","",28,12],["bhbichcicjdhdidjeiej","jijjkhkikjlhliljmhmi",23,2],["akbkblckcldkdlel","jlkkkllkllmkmlnk",23,7],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5]]],tired:[8,[["blcldlel","jlklllml",27,10],["blcldlel","jlklllml",27,10],["blcldlel","jlklllml",27,9],["blcldlel","jlklllml",27,9]]],shiver:[9,[["","",23,5],["","",24,5]]],wave:[10,[["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5],["ajbjbkcjckcldjdkdlekel","jkjlkjkkklljlkllmjmknj",23,5],["akbkblckclcmdkdldmelem","jljmkkklkmlklllmmkmlnk",23,6],["aibibjcicjckdidjdkejek","jjjkkikjkkliljlkmimjni",23,4]]]};
@@ -21,6 +22,7 @@
   })));
   const FW = 36, FH = 32, BASE = 29, MID = 17.5, TALL = 27;
   const dpr = window.devicePixelRatio || 1, S = Math.max(1, Math.round(1.8 * dpr)) / dpr;   // whole screen pixels, so it stays crisp
+  const DOT = Math.round(S * dpr), TINY = Math.max(1, Math.round(DOT * .42)) / DOT, whole = z => Math.max(1, Math.round(z * DOT)) / DOT;   // it shrinks a screen pixel at a time
   const snap = v => Math.round(v * dpr) / dpr, rnd = (a, b) => a + Math.random() * (b - a), one = a => a[Math.random() * a.length | 0];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * clamp(k, 0, 1), ease = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,6 +65,7 @@
   [[.078, .94, .0478], [.1294, .375, .1309], [.4257, .5412, .1581], [.6, .8713, .1324]].forEach((q, n) => SPOTS.push({ id: 'head' + n, w: 1.5, at: q }));
   const ROUTE = ['kNET', 'Bross', 'Chauncey', 'Fisher'];
   ROUTE.forEach(n => SPOTS.push({ id: n, w: .7, pin: n, map: 1 }));
+  SPOTS.push({ id: 'home', w: 2.2, pin: 'Fisher', home: 1, map: 1 });
   SPOTS.push({ id: 'deep', w: 0, pin: 'Fisher', deep: 1, map: 1 });
   const spot = id => SPOTS.find(p => p.id === id);
 
@@ -92,7 +95,7 @@
       const b = el.getBoundingClientRect(); L = flat(b.left + b.width * p.at[0] + 6 * S, b.left + b.width * p.at[1] - 6 * S, b.top + b.width * p.at[2]);
     } else if (p.pin) {
       const b = mark(p.pin); el = $('.cmap-box'); if (!b || !el || (p.deep && !deep())) return null;
-      const m = el.getBoundingClientRect(), x = b.left + b.width / 2; L = flat(x, x, b.top + 2);
+      const m = el.getBoundingClientRect(), x = b.left + b.width / 2; L = flat(x, x, p.pin === 'Fisher' ? b.top + b.height / 2 + 7.5 * S * (p.home ? TINY : 1) : b.top + 2);   // right on the diamond at Fisher's, on top of the other pins
       if (x < m.left + 8 || x > m.right - 8 || L.y < m.top + 5 || L.y > m.bottom - 6) return null;
     } else {
       el = typeof p.el === 'string' ? $(p.el) : p.el; if (!el) return null;
@@ -112,6 +115,8 @@
   let mode = 'away', t = 0, clock = 0, prev = 0, raf = 0, timer = 0, row = 'idle', i = 0;
   let perch = null, lane = null, s = 0, s0 = 0, dir = 1, sink = 0, from = 0, hold = 1, age = 0, stay = 3, goal = 0, exit = '', outY = 0, ran = -9e9, tired = 0, bits = 0, rings = 0, turns = 0, peek = 0;
   let last = ['', '', ''], plan = [], jump = null, air = null, hang = null, busy = -9e9, note = null, look = [0, 0], lookFor = 0, lid = 2, first = true;
+  let size = 1, homed = kept === 'home' ? 'keep' : '';   // 'rest': catching its breath at home. 'keep': shooed, so it stays there
+  const HOME = spot('home');
   const mouse = { x: -9999, y: -9999, at: -9999, v: 0 };
   const go = (m, h) => { mode = m; t = 0; clock = 0; from = sink; s0 = s; hold = h || 0; bits = 0; };
   const loop = (r, fps) => { row = r; i = Math.floor(clock * fps) % ROWS[r][1].length; };
@@ -120,7 +125,7 @@
     const p = hang || air; if (p) return { x: p.x, y: p.y, ux: 1, uy: 0, nx: 0, ny: -1, rot: 0 };
     return { x: lane.x + lane.ux * s, y: lane.y + lane.uy * s, ux: lane.ux, uy: lane.uy, nx: lane.uy, ny: -lane.ux, rot: lane.rot };
   }
-  const body = () => { const p = where(), h = 9 * S - sink; return { x: p.x + p.nx * h, y: p.y + p.ny * h }; };
+  const body = () => { const p = where(), h = (9 * S - sink) * size; return { x: p.x + p.nx * h, y: p.y + p.ny * h }; };
   const gap = b => Math.hypot(mouse.x - b.x, mouse.y - b.y);
   // a slow hand can sneak up on it; a fast one can't
   const spooked = () => performance.now() - mouse.at < 180 && gap(body()) < Math.min(120, (mouse.v - 90) * .2);
@@ -157,7 +162,7 @@
   }
   function call() {
     const f = ROWS[row][1][i]; if (!f[2]) return;
-    const p = where(), a = ((dir < 0 ? 34 - f[2] : f[2]) + .5 - MID) * S, h = (BASE - f[3] - .5) * S - sink; ring(p.x + p.ux * a + p.nx * h, p.y + p.uy * a + p.ny * h);
+    const p = where(), a = ((dir < 0 ? 34 - f[2] : f[2]) + .5 - MID) * S * size, h = ((BASE - f[3] - .5) * S - sink) * size; ring(p.x + p.ux * a + p.nx * h, p.y + p.uy * a + p.ny * h);
   }
   const nudge = (e, a, b) => { e = typeof e === 'string' ? $(e) : e; if (e) e.animate({ translate: ['0 0', a + 'px ' + b + 'px', '0 0'] }, { duration: 220, easing: 'ease-out' }); };
 
@@ -166,7 +171,7 @@
     if (note) return;
     note = make('div', 'blob-note', layer); layer.style.zIndex = 60;   // over the phone menu tabs while it's up
     note.innerHTML = '<i class="blob-tail"></i><p></p><button type="button" tabindex="-1">shoo</button>'; note.querySelector('p').textContent = LINE;
-    note.querySelector('button').addEventListener('click', () => { try { localStorage.setItem(KEY, 'off'); } catch (e) { /* gone for this visit only */ } drop(); scatter(3, .8); clearTimeout(timer); cancelAnimationFrame(raf); setTimeout(() => layer.remove(), 1700); me.remove(); mode = 'gone'; });
+    note.querySelector('button').addEventListener('click', () => { try { localStorage.setItem(KEY, 'home'); } catch (e) { /* home for this visit only */ } drop(); retreat('keep'); });
     pin();
     if (!calm) { const at = note.style.transform; note.animate([{ transform: at + ' scale(.5)', opacity: 0 }, { transform: at + ' scale(1.06)', opacity: 1 }, { transform: at, opacity: 1 }], { duration: 170, easing: 'steps(4)' }); }
   }
@@ -179,14 +184,22 @@
   const drop = () => { if (note) note.remove(); note = null; layer.style.zIndex = ''; };
   function hush() {
     if (!note) return; drop(); tired = 0;
-    if (calm || mode === 'gone') return;
-    if (hang) { const h = hang; hang = null; return fall(h.x, h.y); }
-    if (perch.deep) return go('idle', .3);
-    move();
+    if (mode !== 'gone') retreat('rest');
+  }
+  function retreat(how) {                        // off home, getting smaller all the way
+    homed = how; plan = []; tired = 0; exit = '';
+    if (calm) return still();
+    const L = laneOf(HOME);
+    if (hang) {
+      const h = hang; hang = null; if (!L) return fall(h.x, h.y);
+      const d = Math.hypot(L.x - h.x, L.y - h.y); if (Math.abs(L.x - h.x) > 4) dir = L.x > h.x ? 1 : -1;
+      return fly(HOME, 0, { x0: h.x, y0: h.y, T: clamp(d / 560, .8, 1.1), H: clamp(18 + d * .2, 24, 130) });
+    }
+    if (!L || !leap(HOME)) go('pour', 1);
   }
   function caught() {
     if (calm) { note ? hush() : say(); return; }
-    if (mode === 'caught' || mode === 'gone' || mode === 'away') return;
+    if (mode === 'caught' || mode === 'gone' || mode === 'away' || homed) return;
     if (note) return hush();                     // a second poke lets it go
     if (air) { hang = { x: air.x, y: air.y }; air = null; }                   // caught in midair, it freezes there
     plan = []; scatter(2, .8); go('caught');
@@ -208,7 +221,7 @@
     go('crouch'); return true;
   }
   function fly(to, at, o) {                      // o: where from, how long, how high, or a straight fall
-    air = Object.assign({ to: to, s: at, t: 0, x: o.x0, y: o.y0, x1: o.x0, y1: o.y0 }, o); go('air');
+    air = Object.assign({ to: to, s: at, t: 0, x: o.x0, y: o.y0, x1: o.x0, y1: o.y0, z0: size }, o); go('air');
   }
   function fall(x, y, r) {                       // down to the bottom of the window
     const f = spot('floor'), L = laneOf(f); if (!L) return leave(.3);
@@ -219,13 +232,15 @@
     if (L) { const q = clamp(a.s, 0, L.w); a.x1 = L.x + L.ux * q + L.uy * 9 * S; a.y1 = L.y + L.uy * q - L.ux * 9 * S + 9 * S; }
     a.x = mix(a.x0, a.x1, k); a.y = a.fall ? a.y0 + (a.y1 - a.y0) * k * k : mix(a.y0, a.y1, k) - a.H * 4 * k * (1 - k);
     if (a.row) loop(a.row, 12); else { row = 'hop'; i = k < .4 ? 1 : 2; }
+    size = whole(mix(a.z0, a.to.home ? TINY : 1, k * 1.1));
     if (k < 1) return;
     air = null; if (!L || a.to.out) return leave();
     settle(a.to, L, a.s);
   }
+  const linger = p => p.home ? homed === 'keep' ? Infinity : homed ? rnd(14, 20) : rnd(4, 7) : p.pin && !p.deep ? rnd(.6, 1.5) : rnd(STAY[0], STAY[1]);
   function settle(p, L, at) {                    // touch down
-    const same = p === perch; perch = p; lane = L; s = clamp(at, 0, L.w); sink = 0;
-    if (!same) { last = [last[1], last[2], p.id]; age = 0; stay = p.pin && !p.deep ? rnd(.6, 1.5) : rnd(STAY[0], STAY[1]); }
+    const same = p === perch; perch = p; lane = L; s = clamp(at, 0, L.w); sink = 0; size = p.home ? TINY : 1;
+    if (!same) { last = [last[1], last[2], p.id]; age = 0; stay = linger(p); turns = 0; }
     go('land'); if (!same && !p.pin) scatter(1, .5);
     if (p.pin && !same) { const b = mark(p.pin); if (b) ring(b.left + b.width / 2, b.top + b.height / 2, true); }
     if (p.el && !p.low && !p.text) nudge(p.el, 0, 2);
@@ -239,6 +254,14 @@
     go(perch.floor || perch.pin || perch.at || Math.random() < .5 ? 'pour' : 'duck');
   }
   function decide() {
+    if (homed && !perch.home) return retreat(homed);
+    if (perch.home) {
+      if (age > stay) { homed = ''; return move(); }
+      turns++; const n = homed === 'keep' ? 9 : 5;                              // mostly just happy to be there
+      if (turns % n === 1) return go('wave', 1.3);
+      if (turns % n === 3) return leap(perch, 0);
+      return go('idle', rnd(.7, 1.8));
+    }
     if (plan.length) {
       const n = plan.shift(); let p = spot(n);
       if (n === 'over') { const q = SPOTS.filter(e => /^banner|^right/.test(e.id)).map(e => [e, laneOf(e)]).filter(e => e[1]); p = q.length ? one(q)[0] : null; }
@@ -279,8 +302,8 @@
     rise() { sink = 0; if (play('pour', 17, true)) go('land'); },
     land() { row = 'hop'; i = t < .08 ? 3 : 4; if (t > .18) go('idle', plan.length ? .16 : rnd(.15, .5)); },
     pour() { sink = 0; if (play('pour', hold ? 26 : 17)) leave(); },
-    crouch() { row = 'hop'; i = 0; if (t < .1) return; const p = where(), a = jump, L = laneOf(a.to); if (!L) return go('idle', .2); const x0 = p.x + p.nx * 9 * S, y0 = p.y + p.ny * 9 * S + 9 * S, d = Math.hypot(L.x + L.ux * a.s - x0, L.y + L.uy * a.s - y0); fly(a.to, a.s, { x0: x0, y0: y0, T: clamp(d / 640, .34, .95), H: clamp(18 + d * .2, 24, 130) }); },
-    idle() { loop('idle', 9); if (!perch.deep && spooked()) return go('startle'); if (t > hold) decide(); },
+    crouch() { row = 'hop'; i = 0; if (t < .1) return; const p = where(), a = jump, L = laneOf(a.to); if (!L) return go('idle', .2); const x0 = p.x + p.nx * 9 * S, y0 = p.y + p.ny * 9 * S + 9 * S, d = Math.hypot(L.x + L.ux * a.s - x0, L.y + L.uy * a.s - y0); fly(a.to, a.s, { x0: x0, y0: y0, T: clamp(d / 640, a.to.home && !perch.home ? .8 : .34, .95), H: clamp(18 + d * .2, 24, 130) }); },
+    idle() { loop('idle', 9); if (!perch.deep && !perch.home && spooked()) return go('startle'); if (t > hold) decide(); },
     bored() { loop('idle', 7); const a = Math.PI * (1 - clamp(t / hold, 0, 1)); look = [Math.cos(a), -Math.sin(a)]; if (spooked()) return go('startle'); if (t > hold) move(); },
     glide() {
       const k = t / hold, was = s; loop('glide', 9); s = mix(s0, goal, 1 - Math.pow(1 - clamp(k, 0, 1), exit ? 1.2 : 2.2)); bits += Math.abs(s - was);
@@ -333,7 +356,9 @@
   }
   function place(dt) {
     const p = where();
-    me.style.transform = 'translate(' + snap(p.x - MID * S) + 'px,' + snap(p.y - BASE * S) + 'px)' + (p.rot ? ' rotate(' + p.rot + 'deg)' : '');
+    const ox = MID * S * (1 - size), oy = BASE * S * (1 - size);                 // keeps its edges on whole screen pixels at every size
+    me.style.transform = 'translate(' + (snap(p.x - MID * S * size) - ox) + 'px,' + (snap(p.y - BASE * S * size) - oy) + 'px)' + (p.rot ? ' rotate(' + p.rot + 'deg)' : '') + (size < 1 ? ' scale(' + size + ')' : '');
+    hit.style.pointerEvents = homed || perch.home ? 'none' : '';                 // at home it never gets between a finger and the pin
     inner.style.transform = 'translateY(' + snap(sink) + 'px)'; paint(dt, p); if (note) pin(); me.style.visibility = 'visible';
   }
   const stage = () => $('dialog[open]') || document.body;
@@ -341,12 +366,14 @@
   function enter() {
     if (document.hidden) return leave(3);
     if (layer.parentNode !== stage()) stage().appendChild(layer);
-    lane = null; let q = deep() ? [spot('deep'), laneOf(spot('deep'))] : null;
+    lane = null; let q = homed ? [HOME, laneOf(HOME)] : deep() ? [spot('deep'), laneOf(spot('deep'))] : null;
+    if (homed && !q[1]) { if (homed === 'keep') return leave(1); homed = ''; return leave(rnd(4, 8)); }     // home is out of view
+   
     if (!q || !q[1]) { const o = options(); q = first && laneOf(SPOTS[0]) ? [SPOTS[0], laneOf(SPOTS[0])] : o.length ? pick(o) : null; }
     if (!q) return leave(1);
-    first = false; perch = q[0]; lane = q[1]; last = [last[1], last[2], perch.id]; age = 0; stay = perch.pin && !perch.deep ? rnd(.6, 1.5) : rnd(STAY[0], STAY[1]); s = rnd(0, lane.w); dir = one([1, -1]); sink = 0; peek = 0; turns = 0; exit = '';
+    first = false; perch = q[0]; lane = q[1]; last = [last[1], last[2], perch.id]; age = 0; stay = linger(perch); size = perch.home ? TINY : 1; s = rnd(0, lane.w); dir = one([1, -1]); sink = 0; peek = 0; turns = 0; exit = '';
     const r = Math.random();
-    if (perch.deep) go('rise');
+    if (perch.deep || perch.home) go('rise');
     else if (perch.floor && r < .55) { const L = Math.random() < .5; s = L ? -26 * S : lane.w + 26 * S; dir = L ? 1 : -1; goal = L ? rnd(20, lane.w * .5) : lane.w - rnd(20, lane.w * .5); go('glide', .4 + Math.abs(goal - s) / 260); }   // slides in from the side
     else if (perch.wall || !perch.pin && !perch.at && r < .45) { sink = TALL * S; go('scope', rnd(1.1, 1.9)); }
     else if (r < .6) { const L = Math.random() < .5, vw = document.documentElement.clientWidth, x0 = L ? -24 * S : vw + 24 * S, d = Math.abs(lane.x + s - x0); dir = L ? 1 : -1; fly(perch, s, { x0: x0, y0: clamp(lane.y + rnd(-30, 60), 40, window.innerHeight), T: clamp(d / 640, .34, .95), H: clamp(18 + d * .2, 24, 130) }); }   // hops in from the side
@@ -358,7 +385,7 @@
   function tick(now) {
     const dt = clamp((now - prev) / 1000, 0, .05); prev = now; t += dt; clock += dt; age += dt;
     if (layer.parentNode !== stage()) { drop(); return leave(.3); }          // the map went full screen, or came back
-    if (!note && !(perch && perch.deep) && (watch += dt) > .2) { watch = 0; if (deep()) return leave(.15); }
+    if (!note && !homed && !(perch && (perch.deep || perch.home)) && (watch += dt) > .2) { watch = 0; if (deep()) return leave(.15); }
     if (air) soar(dt);
     else if (hang) DO[mode](dt);
     else {
@@ -379,20 +406,28 @@
   }, { passive: true });
   const shift = e => {                           // someone is using the map: get out of the way
     if (!e.target.closest || !e.target.closest('.cmap-box svg')) return; busy = performance.now();
-    if (!note && !air && perch && perch.map && !perch.deep && ['idle', 'glide', 'shiver', 'bored', 'tired'].indexOf(mode) >= 0) { plan = []; const o = options(); if (!o.length || !leap(pick(o)[0])) go('pour', 1); }
+    if (!note && !air && perch && perch.map && !perch.deep && !perch.home && ['idle', 'glide', 'shiver', 'bored', 'tired'].indexOf(mode) >= 0) { plan = []; const o = options(); if (!o.length || !leap(pick(o)[0])) go('pour', 1); }
   };
   document.addEventListener('pointerdown', e => { if (note && !layer.contains(e.target)) hush(); shift(e); }, true);
   document.addEventListener('wheel', shift, { capture: true, passive: true });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hush(); });
   window.addEventListener('scroll', () => layer.querySelectorAll('.blob-d,.blob-ring').forEach(d => d.remove()), true);
 
+  function sit() {
+    if (layer.parentNode !== stage()) stage().appendChild(layer);
+    lane = laneOf(perch); if (!lane) { me.style.visibility = 'hidden'; drop(); return; } s = Math.max(0, lane.w - 10); size = perch.home ? TINY : 1; place(0);
+  }
+  function still() {
+    clearTimeout(timer); perch = homed ? HOME : SPOTS[0]; sit();
+    if (homed === 'rest') timer = setTimeout(() => { homed = ''; still(); }, 16000);
+  }
+
   const sheet = new Image();
   sheet.onload = () => {
     if (!calm) return leave(.9);
-    // reduced motion: it just sits on the map frame, and can still be clicked
-    perch = SPOTS[0]; mode = 'still'; stage().appendChild(layer);
-    const sit = () => { if (mode === 'gone') return; if (layer.parentNode !== stage()) stage().appendChild(layer); lane = laneOf(perch); if (!lane) { me.style.visibility = 'hidden'; drop(); return; } s = Math.max(0, lane.w - 10); place(0); };
-    sit(); window.addEventListener('scroll', sit, true); window.addEventListener('resize', sit);
+    // reduced motion: it just sits on the map frame, or at home, and never moves in between
+    mode = 'still'; still();
+    window.addEventListener('scroll', sit, true); window.addEventListener('resize', sit); setInterval(() => { if (perch.home) sit(); }, 200);
   };
   sheet.src = '/assets/blob.png?v=20261231g';
 })();
