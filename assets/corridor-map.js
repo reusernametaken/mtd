@@ -15,9 +15,6 @@
   const between = (a, b) => L.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
   const ROUTE = [KNET, id.bross, id.chauncey, id.fishers];
   const RL = ROUTE.slice(1).map((b, i) => between(ROUTE[i], b));
-  const OPEN = (() => { const p = [], c = (a, b, d, e) => { for (let i = 0; i <= 24; i++) { const t = i / 24, u = 1 - t; p.push([0, 1].map(k => +(u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * d[k] + t * t * t * e[k]).toFixed(1))); } }; c([1103, 277], [1160, 288], [1206, 322], [1254, 350]); c([1254, 350], [1330, 394], [1500, 424], [1700, 440]); return p; })();
-  const openAt = x => { for (let i = 1; i < OPEN.length; i++) if (OPEN[i][0] >= x) { const a = OPEN[i - 1], b = OPEN[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] || 1); } return OPEN[OPEN.length - 1][1]; };
-  const OPENP = 'M' + OPEN.map(q => q.join(' ')).join('L');
   const PROF = (() => { const b = atob(D.prof), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); })();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const src = root.getAttribute('data-terrain') || '/assets/corridor-map.webp';
@@ -52,7 +49,7 @@
     D.L.forEach(p => { o += ln({ a: p[0], b: p[1] }, 1.3, .55, '#22323b'); });
     if (many) {
       o += by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('Y').map(l => ln(l, 1, .7, C.Y)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('');
-      o += US + P(OPENP, CREAM, 10) + P(OPENP, '#c4560b', 5, 'stroke-dasharray="11 7"');
+      o += US;
       if (st.show.G) o += RL.map(l => ln(l, 11, .95, '#fff') + ln(l, 6.5, 1, C.G)).join('');
     } else {
       o += US;
@@ -71,7 +68,6 @@
     o += order.map(mark).join('');
     // labels: most important first, skipped when they would collide
     const boxes = [], pins = N.map(n => [n.x - 5 * k, n.y - 5 * k, n.x + 5 * k, n.y + 5 * k]), lab = [];
-    if (many) OPEN.forEach(q => pins.push([q[0] - 3 * k, q[1] - 3 * k, q[0] + 3 * k, q[1] + 3 * k]));
     const hit = (l, b) => l.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
     boxes.push([vb.x, vb.y + vb.h - 52 * k, vb.x + 92 * k, vb.y + vb.h], big ? [vb.x + vb.w - 76 * k, vb.y, vb.x + vb.w, vb.y + 54 * k] : [vb.x + vb.w - 116 * k, vb.y + vb.h - 52 * k, vb.x + vb.w, vb.y + vb.h]);
     const text = (t, x, y, f, a, wt, fill, at) => '<text x="' + x + '" y="' + y + '" font-size="' + f + '" font-weight="' + wt + '" text-anchor="' + a + '" fill="' + fill + '" stroke="' + CREAM + '" stroke-width="' + 3.6 * k + '" stroke-linejoin="round" paint-order="stroke" ' + (at || '') + '>' + esc(t) + '</text>';
@@ -96,10 +92,8 @@
     D.sh.forEach(shield);
     if (many) {
       ROUTE.slice(1).forEach(i => put(N[i].s, N[i].x, N[i].y, z + 1, 700, INK, 11, true, 'data-s="' + i + '" style="cursor:pointer"'));
-      small ? put('Undecided', 1196, 322, z, 700, '#8a3d06', 5, true) : put('Undecided', 1262, 330, z, 700, '#8a3d06', 5, true);
     }
     if (s !== id.mines) put(N[id.mines].s, N[id.mines].x, N[id.mines].y, z, 700, '#3a5052', 10, false, 'data-s="' + id.mines + '" style="cursor:pointer"');
-    const ex = vb.x + vb.w - 5 * k; if (many && ex > 1300 && !small) put('Front Range \u203a', ex, openAt(ex) + 14 * k, z, 700, '#8a3d06', 6, false);
     put('The Divide', 1301, 205, z - 1, 700, '#7a4a2c', 7, false);
     put('Berthoud Pass', D.pass_[0], D.pass_[1], z - 1, 700, '#5b3a22', 12, false);
     N.slice(0, NS).forEach((n, i) => { if (i !== s && i !== id.mines && !(many && ROUTE.includes(i))) put(n.s, n.x, n.y, z - 1, 700, '#3a5052', 9, false, 'data-s="' + i + '" style="cursor:pointer"'); });
