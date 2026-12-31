@@ -10,8 +10,8 @@
   const WORD = { G: 'should work', Y: 'might work', R: 'blocked' };
   const N = D.N, id = {};
   N.forEach((n, i) => { if (n.i) id[n.i] = i; });
-  const cls = m => m >= 20 ? 'G' : m >= -10 ? 'Y' : 'R';
-  const L = D.R.map((r, k) => ({ k, a: r[0], b: r[1], m: r[2], mi: r[3], clr: r[4], cd: r[5], ea: r[6], eb: r[7], c: cls(r[2]) }));
+  const cls = (m, clr) => m >= 20 && clr > -25 ? 'G' : m >= -10 ? 'Y' : 'R';   // ground clearly in the way is never green
+  const L = D.R.map((r, k) => ({ k, a: r[0], b: r[1], m: r[2], mi: r[3], clr: r[4], cd: r[5], ea: r[6], eb: r[7], c: cls(r[2], r[4]) }));
   const between = (a, b) => L.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
   const ROUTE = [KNET, id.bross, id.chauncey, id.fishers];
   const RL = ROUTE.slice(1).map((b, i) => between(ROUTE[i], b));
@@ -112,7 +112,7 @@
     const sx = d => 6 + d / l.mi * (w - 12), sy = v => pt + (hi + pad - v) / (hi + 2 * pad - lo) * (ht - pt - pb);
     let d = 'M' + sx(0) + ' ' + ht + 'L' + sx(0) + ' ' + sy(ea).toFixed(1); h.forEach((v, i) => { d += 'L' + sx((i + .5) / NB * l.mi).toFixed(1) + ' ' + sy(v).toFixed(1); }); d += 'L' + sx(l.mi) + ' ' + sy(eb).toFixed(1) + 'L' + sx(l.mi) + ' ' + ht + 'Z';
     const ty = sy(ea + (eb - ea) * cd / l.mi - l.clr), ft = comma(Math.round(Math.abs(l.clr) / 10) * 10), where = (Math.round(cd * 10) / 10) + ' miles from ' + nm(A);
-    const say = Math.abs(l.clr) < 25 ? 'The line just grazes the ground, ' + where + '.' : l.clr > 0 ? 'The line clears the ground by about ' + ft + ' ft at its tightest, ' + where + '.' : 'The ground rises about ' + ft + ' ft into the line, ' + where + '.' + (l.c === 'G' ? ' It\u2019s still green because only a thin ridge is in the way.' : l.c === 'Y' ? ' Signals can bend over a ridge, so it isn\u2019t a no.' : '');
+    const say = Math.abs(l.clr) < 25 ? 'The line just grazes the ground, ' + where + '.' : l.clr > 0 ? 'The line clears the ground by about ' + ft + ' ft at its tightest, ' + where + '.' : 'The ground rises about ' + ft + ' ft into the line, ' + where + '.' + (l.c === 'Y' ? ' Signals can bend over a ridge, so it isn\u2019t a no.' : '');
     return '<svg viewBox="0 0 ' + w + ' ' + ht + '" role="img" aria-label="Side view of the ground between ' + esc(nm(A)) + ' and ' + esc(nm(B)) + '"><path d="' + d + '" fill="#c9b48f" stroke="#8A6A44" stroke-width="1.5"/><line x1="' + sx(0) + '" y1="' + sy(ea) + '" x2="' + sx(l.mi) + '" y2="' + sy(eb) + '" stroke="#fff" stroke-width="7"/><line x1="' + sx(0) + '" y1="' + sy(ea) + '" x2="' + sx(l.mi) + '" y2="' + sy(eb) + '" stroke="' + C[l.c] + '" stroke-width="4"/><circle cx="' + sx(cd) + '" cy="' + ty + '" r="5.5" fill="#fff" stroke="' + INK + '" stroke-width="2.4"/></svg>' +
       '<p><strong>' + esc(nm(A)) + ' to ' + esc(nm(B)) + ': ' + WORD[l.c] + '.</strong> ' + l.mi + ' miles. ' + say + '</p>';
   }
