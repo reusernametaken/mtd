@@ -1,10 +1,10 @@
-/* A small pink visitor for the map page. An experiment, and only for looks.
-   It shows up in a browser once that browser has opened /map/?blob=on, and stays on there.
-   /map/?blob=off sends it away. To let it out for every visitor, set EVERYONE to true.
+/* A small pink visitor for the map page, only for looks. Every visitor gets it.
+   /map/?blob=off sends it away in one browser, and so does "shoo" on its note. /map/?blob=on brings it back.
+   To hide it from everyone, set EVERYONE to false.
    Its picture is blob.png, one row per mood. No libraries, no tracking. */
 (function () {
   'use strict';
-  const EVERYONE = false;
+  const EVERYONE = true;
   const LINE = 'Let\u2019s mesh a divide or two.';
   const AWAY = [.3, 1.3], STAY = [1.5, 4];   // seconds out of sight, seconds in any one place
 
