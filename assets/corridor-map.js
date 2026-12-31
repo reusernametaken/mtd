@@ -18,7 +18,7 @@
   const PROF = (() => { const b = atob(D.prof), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); })();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const src = root.getAttribute('data-terrain') || '/assets/corridor-map.webp';
-  const st = { site: null, line: null, show: { G: true, Y: true, R: true } };
+  const st = { site: null, line: null, show: { G: true, Y: false, R: false } };
   let vb = { x: 0, y: 0, w: W, h: H }, big = false, live = false, atHome = true;
 
   root.classList.add('is-ready');
@@ -27,7 +27,7 @@
     '<div class="cmap-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button></div>' +
     '<button type="button" class="cmap-full" data-full>Full screen</button></div>' +
     '<div class="cmap-side"><div class="cmap-bar"><select aria-label="Pick a site"></select><div class="cmap-key" role="group" aria-label="Show or hide links by color">' +
-    ['G', 'Y', 'R'].map(c => '<button type="button" data-c="' + c + '" aria-pressed="true"><i style="background:' + C[c] + '"></i>' + { G: 'Should work', Y: 'Might', R: 'Blocked' }[c] + '</button>').join('') +
+    ['G', 'Y', 'R'].map(c => '<button type="button" data-c="' + c + '" aria-pressed="' + st.show[c] + '"><i style="background-color:' + C[c] + ';border-color:' + C[c] + '"></i>' + { G: 'Should work', Y: 'Might', R: 'Blocked' }[c] + '</button>').join('') +
     '</div></div><div class="cmap-info" aria-live="polite"></div></div>';
   const $ = s => root.querySelector(s), box = $('.cmap-box'), svg = $('svg'), base = svg.children[0], dyn = svg.children[1], info = $('.cmap-info'), sel = $('select');
   sel.innerHTML = '<option value="">Every candidate</option><option value="' + KNET + '">kNET, online</option>' + N.slice(0, NS).map((n, i) => '<option value="' + i + '">' + esc(n.n) + '</option>').join('');
@@ -119,7 +119,7 @@
   const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   function panel() {
     const s = st.site; let o = '';
-    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it.</p>';
+    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. Turn on Might or Blocked for the rest of the links.</p>';
     else if (s !== null) {
       const n = N[s], my = L.filter(l => l.a === s || l.b === s), c = { G: 0, Y: 0, R: 0 }; my.forEach(l => c[l.c]++);
       o = '<h4>' + esc(n.n) + ' <span class="status status--' + (s === KNET ? 'online' : 'candidate') + '">' + (s === KNET ? 'Online' : 'Candidate') + '</span></h4>' +

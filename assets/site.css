@@ -619,8 +619,9 @@ body {
 .cmap-bar select { flex: 1 1 150px; min-width: 0; }
 .cmap-key { display: flex; }
 .cmap-key button { margin-left: -2px; white-space: nowrap; }
-.cmap-key i { display: inline-block; width: 16px; height: 5px; margin: 0 7px 2px 0; vertical-align: middle; }
-.cmap-key button[aria-pressed="false"] { background: transparent; text-decoration: line-through; opacity: 0.6; }
+.cmap-key i { display: inline-block; box-sizing: border-box; width: 16px; height: 7px; border: 1.5px solid; margin: 0 7px 2px 0; vertical-align: middle; }
+.cmap-key button[aria-pressed="false"] { background: transparent; color: #3a5052; font-weight: 400; }
+.cmap-key button[aria-pressed="false"] i { background-color: transparent !important; }
 .cmap-info { padding: 10px 0 0; }
 .cmap-info h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 6px; font-size: 15px; color: var(--ink); }
 .cmap-info .status { margin: 0; font-size: 10.5px; padding: 1px 7px; }
