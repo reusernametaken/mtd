@@ -57,16 +57,3 @@
   if (mq.addEventListener) mq.addEventListener('change', sync); else mq.addListener(sync);
   sync();
 })();
-
-/* "Easy read" switch. The choice stays in this browser and goes nowhere else. */
-(function () {
-  var b = document.querySelector('.easy-btn'), d = document.documentElement;
-  if (!b) return;
-  function show() { b.setAttribute('aria-pressed', d.classList.contains('easy') ? 'true' : 'false'); }
-  b.addEventListener('click', function () {
-    var on = d.classList.toggle('easy');
-    try { if (on) localStorage.setItem('easy', '1'); else localStorage.removeItem('easy'); } catch (e) {}
-    show();
-  });
-  show();
-})();
