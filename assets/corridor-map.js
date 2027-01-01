@@ -172,7 +172,7 @@
     dyn.innerHTML = o + '<g style="font-family:' + FONT + '">' + lab.join('') + '</g>';
     inStep(dyn);
   }
-  const FONT = "'Courier New',ui-monospace,Consolas,monospace", FW = .605;
+  const FONT = "'Courier Prime','Courier New',ui-monospace,Consolas,monospace", FW = .605;
 
   const nm = i => N[i].n, comma = v => Math.round(v).toLocaleString('en-US');
   function ground(l, from) {
