@@ -64,14 +64,14 @@
   function draw() {
     const cw = svg.clientWidth || 520, k = vb.w / cw, small = cw < 430, s = st.site, many = s === null;
     const ln = (l, w, op, col, x) => '<line x1="' + N[l.a].x + '" y1="' + N[l.a].y + '" x2="' + N[l.b].x + '" y2="' + N[l.b].y + '" stroke="' + col + '" stroke-width="' + w + '" stroke-opacity="' + op + '" stroke-linecap="round" vector-effect="non-scaling-stroke" ' + (x || '') + '/>';
-    const mine = many ? L : L.filter(l => l.a === s || l.b === s), aim = st.show.Y && mine.includes(AIM), by = c => st.show[c] ? mine.filter(l => l.c === c && !(many && RL.includes(l)) && !(aim && l === AIM)) : [];
+    const mine = many ? L.filter(l => l.a !== id.junction && l.b !== id.junction) : L.filter(l => l.a === s || l.b === s), aim = st.show.Y && mine.includes(AIM), by = c => st.show[c] ? mine.filter(l => l.c === c && !(many && RL.includes(l)) && !(aim && l === AIM)) : [];
     const lit = y => st.show.Y && (many || y.a === s);
     beams.querySelectorAll('[data-ray]').forEach((e, i) => { e.style.visibility = lit(RAY[i]) && !(many && RAY[i] === twin) ? '' : 'hidden'; });   // with every site showing, Sheep's shape already holds Green Mountain's ray
     beams.querySelectorAll('[data-ridge]').forEach((e, i) => { e.style.visibility = RAY.some(y => y.g === i && lit(y)) ? '' : 'hidden'; });
     beams.querySelector('[data-onward]').style.visibility = aim ? '' : 'hidden';
     let o = '';
     const planb = many || s === KNET;
-    if (planb) o += P('M' + N[KNET].x + ' ' + N[KNET].y + 'L' + PLANB.x + ' ' + PLANB.y, PLANB.c, 3.2, 'stroke-opacity=".85" stroke-linecap="round"');
+    if (planb) o += P('M' + PLANB.x + ' ' + PLANB.y + 'L' + N[KNET].x + ' ' + N[KNET].y + (many ? 'L' + N[id.junction].x + ' ' + N[id.junction].y : ''), PLANB.c, 3.2, 'stroke-opacity=".85" stroke-linecap="round"');
     D.L.forEach(p => { o += ln({ a: p[0], b: p[1] }, 1.3, .55, '#22323b'); });
     if (many) {
       o += by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('Y').map(l => ln(l, .8, .45, SOFT)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('');
@@ -91,7 +91,7 @@
       const n = N[i], on = i === s, main = ROUTE.includes(i), r = (on ? 9 : main ? 7.2 : 5.2) * k, kn = i === KNET;
       return '<g data-s="' + i + '" style="cursor:pointer"><circle cx="' + n.x + '" cy="' + n.y + '" r="' + 17 * k + '" fill="transparent"/>' +
         (kn ? '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + r * 1.15 + '"' : '<rect x="' + (n.x - r) + '" y="' + (n.y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" transform="rotate(45 ' + n.x + ' ' + n.y + ')"') +
-        ' fill="' + (kn ? '#EC8E43' : '#fff') + '" stroke="' + (i === id.mines && aim ? SOFT : INK) + '" stroke-width="' + (on ? 3.2 : 2) * k + '"/></g>';
+        ' fill="' + (kn ? '#EC8E43' : '#fff') + '" stroke="' + (i === id.mines && aim ? SOFT : i === id.junction ? PLANB.c : INK) + '" stroke-width="' + (on ? 3.2 : 2) * k + '"/></g>';
     };
     const order = N.slice(0, NS + 1).map((_, i) => i).sort((a, b) => (a === s) - (b === s) || ROUTE.includes(a) - ROUTE.includes(b));
     if (planb) { const r = 4.8 * k; o += '<rect x="' + (PLANB.x - r) + '" y="' + (PLANB.y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" transform="rotate(45 ' + PLANB.x + ' ' + PLANB.y + ')" fill="' + CREAM + '" stroke="' + PLANB.c + '" stroke-width="' + 2.2 * k + '"/>'; }
@@ -158,7 +158,7 @@
     if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. That line is the way east along US 40, and it starts by hopping from kNET to Red Mountain. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them. Orange could work, but I\u2019d rather not.</p>';
     else if (s !== null) {
       const n = N[s], my = L.filter(l => l.a === s || l.b === s), c = { G: 0, Y: 0, R: 0 }; my.forEach(l => c[l.c]++);
-      o = '<h4>' + esc(n.n) + ' <span class="status status--' + (s === KNET ? 'online' : 'candidate') + '">' + (s === KNET ? 'Online' : 'Candidate') + '</span></h4>' +
+      o = '<h4>' + esc(n.n) + ' <span class="status status--' + (s === KNET ? 'online' : 'candidate') + '">' + (s === KNET ? 'Online' : s === id.junction ? 'Rather not' : 'Candidate') + '</span></h4>' +
         (s === KNET ? '<p>The anchor, on the air in Kremmling. ' : '<p>' + esc(n.d) + ' About ' + comma(n.ft) + ' ft elevation. ') +
         (s === id.fishers ? 'Shown here: the ' + c.G + ' links that should work.' : plural(c.G, 'link', 'links') + ' should work, ' + c.Y + ' might, and ' + c.R + (c.R === 1 ? ' is' : ' are') + ' blocked.') + '</p>';
     }
