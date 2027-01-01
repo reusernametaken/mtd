@@ -20,17 +20,17 @@
   const PROF = (() => { const b = atob(D.prof), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); })();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const src = root.getAttribute('data-terrain') || '/assets/corridor-map.webp';
-  const st = { site: null, line: null, show: { G: true, Y: true, R: false } };
+  const st = { site: null, line: null, show: { G: true, Y: true, R: false }, nah: false };
   let vb = { x: 0, y: 0, w: W, h: H }, big = false, live = false, atHome = true;
 
   root.classList.add('is-ready');
-  root.innerHTML = '<style>.cmap-planb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:40px;margin-left:-2px;padding:6px 10px;border:2px solid var(--ink);color:#3a5052;font:400 12.5px/1.2 var(--mono);white-space:nowrap;cursor:default}.cmap .cmap-key button,.cmap .cmap-planb{padding:6px 7px}.cmap-key .cmap-planb{display:block;text-align:center;line-height:24px}@media (min-width:900px){.cmap.is-big .cmap-planb{flex:1;margin-left:0}.cmap.is-big .cmap-key button,.cmap.is-big .cmap-planb{padding:6px 3px;font-size:11.5px}.cmap.is-big .cmap-key i{width:10px;margin-right:5px}}@media (max-width:600px){.cmap .cmap-planb{flex:1 1 auto;padding:6px 2px;font-size:11px}.cmap-key{flex-wrap:wrap}.cmap .cmap-key button{padding:6px 2px;font-size:11px}.cmap .cmap-key i{width:9px;margin-right:3px}}</style>' +
+  root.innerHTML = '<style>.cmap .cmap-key button{padding:6px 7px}@media (min-width:900px){.cmap.is-big .cmap-key button{padding:6px 3px;font-size:11.5px}.cmap.is-big .cmap-key i{width:10px;margin-right:5px}}@media (max-width:600px){.cmap-key{flex-wrap:wrap}.cmap .cmap-key button{padding:6px 2px;font-size:11px}.cmap .cmap-key i{width:9px;margin-right:3px}}</style>' +
     '<div class="cmap-box"><svg role="img" aria-label="Terrain map of US 40 from Kremmling over Berthoud Pass, with candidate sites and the links between them"><g></g><g class="cmap-rays"></g><g></g></svg>' +
     '<div class="cmap-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button></div>' +
     '<button type="button" class="cmap-full" data-full>Full screen</button></div>' +
     '<div class="cmap-side"><div class="cmap-bar"><select aria-label="Pick a site"></select><div class="cmap-key" role="group" aria-label="Show or hide links by color">' +
     ['G', 'Y', 'R'].map(c => '<button type="button" data-c="' + c + '" aria-pressed="' + st.show[c] + '"><i style="background-color:' + (c === 'Y' ? '#ffe033' : C[c]) + ';border-color:' + (c === 'Y' ? '#d9b400' : C[c]) + '"></i>' + { G: 'Should work', Y: 'Might', R: 'Blocked' }[c] + '</button>').join('') +
-    '<span class="cmap-planb"><i style="background-color:#eda268;border-color:#eda268"></i>Rather not</span>' +
+    '<button type="button" class="cmap-planb" data-nah aria-pressed="false"><i style="background-color:#f0904a;border-color:#f0904a"></i>Rather not</button>' +
     '</div></div><div class="cmap-info" aria-live="polite"></div></div>';
   const $ = s => root.querySelector(s), box = $('.cmap-box'), svg = $('svg'), base = svg.children[0], beams = svg.children[1], dyn = svg.children[2], info = $('.cmap-info'), sel = $('select');
   sel.innerHTML = '<option value="">All sites</option><option value="' + KNET + '">kNET, online</option>' + N.slice(0, NS).map((n, i) => '<option value="' + i + '">' + esc(n.n) + '</option>').join('');
@@ -45,43 +45,48 @@
     '';
 
   // Rays: which stretches of the Divide a repeater could aim at. They come on with Might. Drawn once and left alone, so the slow pulse never skips
-  const PLANB = { x: 411, y: 86, n: 'Gore Pass hill', c: '#eda268' };   // a backup spot. Shown softly, not a candidate, nothing to tap
+  const PLANB = { x: 411, y: 86, n: 'Gore Pass hill', c: '#f0904a' };   // a backup spot. Shown softly, not a candidate, nothing to tap
   const SOFT = '#ffe033';   // one quiet yellow for everything that might work
   const go = (x, y, up) => '<g class="cmap-go">' + P('M' + x + ' ' + y + 'l66 ' + up + 'M' + (x + 52) + ' ' + (y + up * .8 - 11) + 'L' + (x + 66) + ' ' + (y + up) + 'L' + (x + 52) + ' ' + (y + up * .8 + 11), SOFT, 3, 'stroke-linecap="round"') + '</g>';   // onward, toward the metro
   const SHEEP = 16, PTARMIGAN = 18, BALDY = 23, RAY = D.ray.y.map(y => ({ a: y[0], g: y[1], w: y[4] || 0, p: D.ray.r[y[1]].slice(y[2], y[3] + 1) })), pts = p => p.map(q => q.join(' ')).join('L'), cone = y => 'M' + (N[y.a].x + y.w * .3) + ' ' + (N[y.a].y - y.w) + 'L' + pts(y.p) + (y.w ? 'L' + (N[y.a].x - y.w * .3) + ' ' + (N[y.a].y + y.w) + 'A' + y.w * 1.044 + ' ' + y.w * 1.044 + ' 0 0 1 ' + (N[y.a].x + y.w * .3) + ' ' + (N[y.a].y - y.w) : '') + 'Z', twin = RAY.find(y => y.a === id.green);   // w: a short ray starts a little wide, or it would be too thin to see
-  beams.innerHTML = '<style>.cmap-pulse{animation:cmap-pulse 5s ease-in-out infinite}@keyframes cmap-pulse{0%,100%{opacity:1}50%{opacity:.45}}.cmap-go{animation:cmap-go 9s ease-in-out infinite;opacity:.8}@keyframes cmap-go{0%,72%,100%{transform:none;opacity:.8}84%{transform:translateX(13px);opacity:1}}@media (prefers-reduced-motion:reduce){.cmap-pulse,.cmap-go{animation:none}}</style><defs>' +
+  beams.innerHTML = '<style>.cmap-pulse{animation:cmap-pulse 5s ease-in-out infinite}@keyframes cmap-pulse{0%,100%{opacity:1}50%{opacity:.45}}.cmap-go{animation:cmap-go 9s ease-in-out infinite;opacity:.8}@keyframes cmap-go{0%,72%,100%{transform:none;opacity:.8}84%{transform:translateX(13px);opacity:1}}.cmap-walk{animation:cmap-walk 1.6s linear infinite}@keyframes cmap-walk{to{stroke-dashoffset:-10px}}@media (prefers-reduced-motion:reduce){.cmap-pulse,.cmap-go,.cmap-walk{animation:none}}</style><defs>' +
     RAY.map((y, i) => { const m = y.p[y.p.length >> 1]; return '<linearGradient id="cmap-ray' + i + '" gradientUnits="userSpaceOnUse" x1="' + N[y.a].x + '" y1="' + N[y.a].y + '" x2="' + m[0] + '" y2="' + m[1] + '"><stop offset="0" stop-color="' + SOFT + '" stop-opacity=".9"/><stop offset=".6" stop-color="' + SOFT + '" stop-opacity=".72"/><stop offset="1" stop-color="' + SOFT + '" stop-opacity="0"/></linearGradient>'; }).join('') +
     D.ray.r.map((p, i) => { const a = p[0], b = p[p.length - 1]; return '<linearGradient id="cmap-lit' + i + '" gradientUnits="userSpaceOnUse" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '">' + [[0, 0], [.25, .6], [.75, .6], [1, 0]].map(q => '<stop offset="' + q[0] + '" stop-color="' + SOFT + '" stop-opacity="' + q[1] + '"/>').join('') + '</linearGradient>'; }).join('') + '</defs><g class="cmap-pulse">' +
     RAY.map((y, i) => '<path data-ray="' + i + '" d="' + cone(y) + (y.a === SHEEP ? cone(twin) : '') + '" fill="url(#cmap-ray' + i + ')"/>').join('') + '</g>' +
     D.ray.r.map((p, i) => '<g data-ridge="' + i + '">' + P('M' + pts(p), 'url(#cmap-lit' + i + ')', 10, 'stroke-linecap="round"') + go(Math.max(...p.map(q => q[0])) + 12, D.ray.o[i], 0) + '</g>').join('') +
     '<g data-onward>' + go(N[id.mines].x + 20, N[id.mines].y, 0) + '</g>';
   const AIM = between(id.chauncey, id.mines);   // the one line to Mines Peak that turns yellow with the rays
-  const inStep = g => { if (g.getAnimations) g.querySelectorAll('.cmap-pulse,.cmap-go').forEach(e => e.getAnimations().forEach(a => { a.startTime = 0; })); };
+  const inStep = g => { if (g.getAnimations) g.querySelectorAll('.cmap-pulse,.cmap-go,.cmap-walk').forEach(e => e.getAnimations().forEach(a => { a.startTime = 0; })); };
   inStep(beams);
 
   const US = P(D.us, CREAM, 8.5) + P(D.us, INK, 4.6);
 
+  // Red Mountain and Junction Butte stay out of the big picture until Rather not is on
+  const away = i => !st.nah && (i === id.junction ? st.site !== i : i === id.red && st.site === null);
+
   function draw() {
     const cw = svg.clientWidth || 520, k = vb.w / cw, small = cw < 430, s = st.site, many = s === null;
     const ln = (l, w, op, col, x) => '<line x1="' + N[l.a].x + '" y1="' + N[l.a].y + '" x2="' + N[l.b].x + '" y2="' + N[l.b].y + '" stroke="' + col + '" stroke-width="' + w + '" stroke-opacity="' + op + '" stroke-linecap="round" vector-effect="non-scaling-stroke" ' + (x || '') + '/>';
-    const mine = many ? L.filter(l => l.a !== id.junction && l.b !== id.junction) : L.filter(l => l.a === s || l.b === s), aim = st.show.Y && mine.includes(AIM), by = c => st.show[c] ? mine.filter(l => l.c === c && !(many && RL.includes(l)) && !(aim && l === AIM)) : [];
+    const WALK = ' class="cmap-walk" stroke-dasharray=".1 9.9"', dots = (a, b, w, col, x) => '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" vector-effect="non-scaling-stroke"' + x + '/>', walk = (a, b) => dots(N[a], N[b], 5.4, C.G, WALK);   // dots on the move
+    let nots = '';
+    const mine = (many ? L.filter(l => l.a !== id.junction && l.b !== id.junction) : L.filter(l => l.a === s || l.b === s)).filter(l => !away(l.a) && !away(l.b)), aim = st.show.Y && mine.includes(AIM), by = c => st.show[c] ? mine.filter(l => l.c === c && !(many && RL.includes(l)) && !(aim && l === AIM)) : [];
     const lit = y => st.show.Y && (many || y.a === s);
     beams.querySelectorAll('[data-ray]').forEach((e, i) => { e.style.visibility = lit(RAY[i]) && !(many && RAY[i] === twin) ? '' : 'hidden'; });   // with every site showing, Sheep's shape already holds Green Mountain's ray
     beams.querySelectorAll('[data-ridge]').forEach((e, i) => { e.style.visibility = RAY.some(y => y.g === i && lit(y)) ? '' : 'hidden'; });
     beams.querySelector('[data-onward]').style.visibility = aim ? '' : 'hidden';
     let o = '';
-    const planb = many || s === KNET;
-    if (planb) o += P('M' + PLANB.x + ' ' + PLANB.y + 'L' + N[KNET].x + ' ' + N[KNET].y + (many ? 'L' + N[id.junction].x + ' ' + N[id.junction].y : ''), PLANB.c, 3.2, 'stroke-opacity=".85" stroke-linecap="round"');
+    const planb = st.nah && (many || s === KNET);
+    if (planb) [[N[KNET], PLANB], [PLANB, N[BALDY]]].concat(many ? [[N[KNET], N[id.junction]]] : []).forEach(q => { nots += dots(q[0], q[1], 6.8, '#fff', '') + dots(q[0], q[1], 4.6, PLANB.c, WALK); });
     D.L.forEach(p => { o += ln({ a: p[0], b: p[1] }, 1.3, .55, '#22323b'); });
     if (many) {
       o += by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('Y').map(l => ln(l, .8, .45, SOFT)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('');
       o += US;
-      if (st.show.G) o += RL.map(l => ln(l, 8.4, .95, '#fff') + ln(l, 4.8, 1, C.G)).join('');
+      if (st.show.G) o += RL.map((l, i) => st.nah && i < 2 ? ln(l, 8.4, .95, '#fff') + walk(ROUTE[i], ROUTE[i + 1]) : ln(l, 8.4, .95, '#fff') + ln(l, 4.8, 1, C.G)).join('');
     } else {
       o += US;
       o += by('R').map(l => ln(l, 1.4, .6, C.R)).join('') + by('Y').map(l => ln(l, 3, .95, SOFT)).join('') + by('G').map(l => ln(l, 6, .8, '#fff') + ln(l, 3.8, 1, C.G)).join('');
     }
-    if (planb && st.show.G) { const q = (w, op, col) => '<line x1="' + PLANB.x + '" y1="' + PLANB.y + '" x2="' + N[BALDY].x + '" y2="' + N[BALDY].y + '" stroke="' + col + '" stroke-width="' + w + '" stroke-opacity="' + op + '" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'; o += q(4.4, .75, '#fff') + q(2.3, 1, C.G); }   // the backup's own way to Baldy
+    o += nots;
     if (aim) o += '<g class="cmap-pulse">' + ln(AIM, many ? 2.4 : 3, .85, SOFT) + '</g>';
     if (st.line) o += ln(st.line, 12, .95, INK) + ln(st.line, 5, 1, C[st.line.c]);
     o += (many ? RL : mine.filter(l => st.show[l.c])).map(l => ln(l, 16, 0, '#000', 'data-l="' + l.k + '" style="cursor:pointer"')).join('');
@@ -95,7 +100,7 @@
     };
     const order = N.slice(0, NS + 1).map((_, i) => i).sort((a, b) => (a === s) - (b === s) || ROUTE.includes(a) - ROUTE.includes(b));
     if (planb) { const r = 4.8 * k; o += '<rect x="' + (PLANB.x - r) + '" y="' + (PLANB.y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" transform="rotate(45 ' + PLANB.x + ' ' + PLANB.y + ')" fill="' + CREAM + '" stroke="' + PLANB.c + '" stroke-width="' + 2.2 * k + '"/>'; }
-    o += order.map(mark).join('');
+    o += order.filter(i => !away(i)).map(mark).join('');
     // labels: most important first, skipped when they would collide
     const boxes = [], pins = N.map(n => [n.x - 5 * k, n.y - 5 * k, n.x + 5 * k, n.y + 5 * k]), lab = [];
     const hit = (l, b) => l.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
@@ -123,14 +128,19 @@
     if (s !== null) put(N[s].s || N[s].n, N[s].x, N[s].y, z + 2, 700, INK, 14, true);
     if (s !== KNET) put('kNET', N[KNET].x, N[KNET].y, z + 1, 700, INK, 11, true);
     if (planb) { const f = (z - 1.5) * k, w = PLANB.n.length * f * FW, x = Math.max(PLANB.x - 5 * k, vb.x + 5.2 * k + w / 2), y = PLANB.y - 14 * k, b = [x - w / 2 - 2 * k, y - f * .8, x + w / 2 + 2 * k, y + f * .25]; if (b[1] > vb.y + 2 * k && PLANB.x > vb.x && !hit(boxes, b)) { boxes.push(b); lab.push(text(PLANB.n, x, y, f, 'middle', 400, INK)); } }
+    if (st.nah && many && !(small && atHome)) put(N[id.red].s, N[id.red].x, N[id.red].y, z + 1, 700, INK, 11, true, 'data-s="' + id.red + '" style="cursor:pointer"');
+    const kept = boxes.length;
+    if (st.nah && many) for (let i = 0; i <= 12; i++) { const a = N[id.red], b = N[id.bross], x = a.x + (b.x - a.x) * i / 12, y = a.y + (b.y - a.y) * i / 12; boxes.push([x - 7 * k, y - 5 * k, x + 7 * k, y + 5 * k]); }   // keep the road badge off the dots
+    const dotted = boxes.length - kept;
     D.sh.forEach(shield);
+    boxes.splice(kept, dotted);
     if (many) {
-      ROUTE.slice(1).forEach(i => (i === id.red && small && atHome) || put(N[i].s, N[i].x, N[i].y, z + 1, 700, INK, 11, true, 'data-s="' + i + '" style="cursor:pointer"'));
+      ROUTE.slice(1).forEach(i => i === id.red || put(N[i].s, N[i].x, N[i].y, z + 1, 700, INK, 11, true, 'data-s="' + i + '" style="cursor:pointer"'));
     }
     if (s !== id.mines) put(N[id.mines].s, N[id.mines].x, N[id.mines].y, z, 700, '#3a5052', 10, false, 'data-s="' + id.mines + '" style="cursor:pointer"');
     put('The Divide', 1301, 205, z - 1, 700, '#35505f', 7, false);
     put('Berthoud Pass', D.pass_[0], D.pass_[1], z - 1, 700, '#5b3a22', 12, false);
-    N.slice(0, NS).forEach((n, i) => { if (i !== s && i !== id.mines && !(many && ROUTE.includes(i))) put(n.s, n.x, n.y, z - 1, 700, '#3a5052', 9, false, 'data-s="' + i + '" style="cursor:pointer"'); });
+    N.slice(0, NS).forEach((n, i) => { if (i !== s && i !== id.mines && !away(i) && !(many && ROUTE.includes(i))) put(n.s, n.x, n.y, z - 1, 700, '#3a5052', 9, false, 'data-s="' + i + '" style="cursor:pointer"'); });
     if (lit(RAY.find(y => y.a === QUIET))) put(N[QUIET].n, N[QUIET].x, N[QUIET].y, z - 1.5, 400, INK, 8, true);
     for (let i = KNET + 1; i < QUIET; i++) put(i === SHEEP ? 'Sheep Mtn' : N[i].n, N[i].x, N[i].y, z - 1.5, 400, INK, 8, false, '', i === SHEEP || i === PTARMIGAN);   // these rays leave to the right, so their labels don't
     if (!small || !atHome) D.towns.forEach(t => put(t[0], t[1], t[2], z - 2, 400, '#4d5960', 5, false));
@@ -155,9 +165,9 @@
   const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   function panel() {
     const s = st.site; let o = '';
-    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. That line is the way east along US 40, and it starts by hopping from kNET to Red Mountain. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them. Orange could work, but I\u2019d rather not.</p>';
+    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. That line is the way east along US 40. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them. ' + (st.nah ? 'Orange could work, but I\u2019d rather not. The green dots are why: Red Mountain would serve US 40 better.' : '') + '</p>';
     else if (s !== null) {
-      const n = N[s], my = L.filter(l => l.a === s || l.b === s), c = { G: 0, Y: 0, R: 0 }; my.forEach(l => c[l.c]++);
+      const n = N[s], my = L.filter(l => (l.a === s || l.b === s) && !away(l.a) && !away(l.b)), c = { G: 0, Y: 0, R: 0 }; my.forEach(l => c[l.c]++);
       o = '<h4>' + esc(n.n) + ' <span class="status status--' + (s === KNET ? 'online' : 'candidate') + '">' + (s === KNET ? 'Online' : s === id.junction ? 'Rather not' : 'Candidate') + '</span></h4>' +
         (s === KNET ? '<p>The anchor, on the air in Kremmling. ' : '<p>' + esc(n.d) + ' About ' + comma(n.ft) + ' ft elevation. ') +
         (s === id.fishers ? 'Shown here: the ' + c.G + ' links that should work.' : plural(c.G, 'link', 'links') + ' should work, ' + c.Y + ' might, and ' + c.R + (c.R === 1 ? ' is' : ' are') + ' blocked.') + '</p>';
@@ -165,7 +175,7 @@
     if (st.line) o += ground(st.line, s === null ? (ROUTE.indexOf(st.line.b) >= 0 && ROUTE.indexOf(st.line.b) < ROUTE.indexOf(st.line.a) ? st.line.b : st.line.a) : s);
     info.innerHTML = o; sel.value = s === null ? '' : String(s);
   }
-  function pick(i) { st.site = i; st.line = null; if (i !== null) { const g = L.filter(l => l.a === i || l.b === i).sort((a, b) => (b.c === 'G') - (a.c === 'G') || b.mi - a.mi)[0]; st.line = g || null; } draw(); panel(); }
+  function pick(i) { st.site = i; st.line = null; if (i !== null) { const g = L.filter(l => (l.a === i || l.b === i) && !away(l.a) && !away(l.b)).sort((a, b) => (b.c === 'G') - (a.c === 'G') || b.mi - a.mi)[0]; st.line = g || null; } draw(); panel(); }
 
   // pan and zoom
   const ratio = () => box.clientHeight / box.clientWidth;
@@ -186,12 +196,13 @@
   svg.addEventListener('wheel', e => { if (!(big || live || e.ctrlKey || e.metaKey)) return; e.preventDefault(); const r = svg.getBoundingClientRect(); zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .006), vb.x + (e.clientX - r.left) / r.width * vb.w, vb.y + (e.clientY - r.top) / r.height * vb.h); }, { passive: false });
 
   root.addEventListener('click', e => {
-    const t = e.target.closest('[data-z],[data-full],[data-c],[data-l],[data-s]');
+    const t = e.target.closest('[data-z],[data-full],[data-c],[data-nah],[data-l],[data-s]');
     if (svg.contains(e.target) && moved) { moved = false; return; }
     if (!t) { if (svg.contains(e.target) && (st.site !== null || st.line)) pick(null); return; }
     const d = t.dataset;
     if (d.z) zoom(d.z === 'in' ? .62 : 1 / .62);
     else if (d.c) { st.show[d.c] = !st.show[d.c]; t.setAttribute('aria-pressed', st.show[d.c]); if (atHome) home(); draw(); }
+    else if (t.hasAttribute('data-nah')) { st.nah = !st.nah; t.setAttribute('aria-pressed', st.nah); draw(); panel(); }
     else if (d.l) { st.line = L.find(l => l.k === +d.l); draw(); panel(); }
     else if (d.s) pick(+d.s === st.site ? null : +d.s);
     else full();
