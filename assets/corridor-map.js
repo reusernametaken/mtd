@@ -29,7 +29,7 @@
     '<div class="cmap-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button></div>' +
     '<button type="button" class="cmap-full" data-full>Full screen</button></div>' +
     '<div class="cmap-side"><div class="cmap-bar"><select aria-label="Pick a site"></select><div class="cmap-key" role="group" aria-label="Show or hide links by color">' +
-    ['G', 'Y', 'R'].map(c => '<button type="button" data-c="' + c + '" aria-pressed="' + st.show[c] + '"><i style="background-color:' + (c === 'Y' ? '#eccf7a' : C[c]) + ';border-color:' + (c === 'Y' ? '#d9b856' : C[c]) + '"></i>' + { G: 'Should work', Y: 'Might', R: 'Blocked' }[c] + '</button>').join('') +
+    ['G', 'Y', 'R'].map(c => '<button type="button" data-c="' + c + '" aria-pressed="' + st.show[c] + '"><i style="background-color:' + (c === 'Y' ? '#ffe033' : C[c]) + ';border-color:' + (c === 'Y' ? '#d9b400' : C[c]) + '"></i>' + { G: 'Should work', Y: 'Might', R: 'Blocked' }[c] + '</button>').join('') +
     '<span class="cmap-planb"><i style="background-color:#eda268;border-color:#eda268"></i>Rather not</span>' +
     '</div></div><div class="cmap-info" aria-live="polite"></div></div>';
   const $ = s => root.querySelector(s), box = $('.cmap-box'), svg = $('svg'), base = svg.children[0], beams = svg.children[1], dyn = svg.children[2], info = $('.cmap-info'), sel = $('select');
@@ -46,7 +46,7 @@
 
   // Rays: which stretches of the Divide a repeater could aim at. They come on with Might. Drawn once and left alone, so the slow pulse never skips
   const PLANB = { x: 411, y: 86, n: 'Gore Pass hill', c: '#eda268' };   // a backup spot. Shown softly, not a candidate, nothing to tap
-  const SOFT = '#eccf7a';   // one quiet yellow for everything that might work
+  const SOFT = '#ffe033';   // one quiet yellow for everything that might work
   const go = (x, y, up) => '<g class="cmap-go">' + P('M' + x + ' ' + y + 'l66 ' + up + 'M' + (x + 52) + ' ' + (y + up * .8 - 11) + 'L' + (x + 66) + ' ' + (y + up) + 'L' + (x + 52) + ' ' + (y + up * .8 + 11), SOFT, 3, 'stroke-linecap="round"') + '</g>';   // onward, toward the metro
   const SHEEP = 16, PTARMIGAN = 18, BALDY = 23, RAY = D.ray.y.map(y => ({ a: y[0], g: y[1], w: y[4] || 0, p: D.ray.r[y[1]].slice(y[2], y[3] + 1) })), pts = p => p.map(q => q.join(' ')).join('L'), cone = y => 'M' + (N[y.a].x + y.w * .3) + ' ' + (N[y.a].y - y.w) + 'L' + pts(y.p) + (y.w ? 'L' + (N[y.a].x - y.w * .3) + ' ' + (N[y.a].y + y.w) + 'A' + y.w * 1.044 + ' ' + y.w * 1.044 + ' 0 0 1 ' + (N[y.a].x + y.w * .3) + ' ' + (N[y.a].y - y.w) : '') + 'Z', twin = RAY.find(y => y.a === id.green);   // w: a short ray starts a little wide, or it would be too thin to see
   beams.innerHTML = '<style>.cmap-pulse{animation:cmap-pulse 5s ease-in-out infinite}@keyframes cmap-pulse{0%,100%{opacity:1}50%{opacity:.45}}.cmap-go{animation:cmap-go 9s ease-in-out infinite;opacity:.8}@keyframes cmap-go{0%,72%,100%{transform:none;opacity:.8}84%{transform:translateX(13px);opacity:1}}@media (prefers-reduced-motion:reduce){.cmap-pulse,.cmap-go{animation:none}}</style><defs>' +
@@ -74,7 +74,7 @@
     if (planb) o += P('M' + N[KNET].x + ' ' + N[KNET].y + 'L' + PLANB.x + ' ' + PLANB.y, PLANB.c, 3.2, 'stroke-opacity=".85" stroke-linecap="round"');
     D.L.forEach(p => { o += ln({ a: p[0], b: p[1] }, 1.3, .55, '#22323b'); });
     if (many) {
-      o += by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('Y').map(l => ln(l, .8, .62, SOFT)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('');
+      o += by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('Y').map(l => ln(l, .8, .45, SOFT)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('');
       o += US;
       if (st.show.G) o += RL.map(l => ln(l, 8.4, .95, '#fff') + ln(l, 4.8, 1, C.G)).join('');
     } else {
