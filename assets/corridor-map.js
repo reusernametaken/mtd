@@ -24,16 +24,16 @@
   let vb = { x: 0, y: 0, w: W, h: H }, big = false, live = false, atHome = true;
 
   root.classList.add('is-ready');
-  root.innerHTML = '<style>.cmap-planb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:40px;margin-left:-2px;padding:6px 10px;border:2px solid var(--ink);color:#3a5052;font:400 12.5px/1.2 var(--mono);white-space:nowrap;cursor:default}.cmap-key .cmap-planb{display:block;text-align:center;line-height:24px}.cmap.is-big .cmap-planb{flex:1;margin-left:0;padding:6px 4px}@media (max-width:600px){.cmap-planb{flex:1 1 auto;padding:6px 3px;font-size:11.5px}.cmap-key{flex-wrap:wrap}.cmap .cmap-key button{padding:6px 3px;font-size:11.5px}.cmap .cmap-key i{width:10px;margin-right:4px}}</style>' +
+  root.innerHTML = '<style>.cmap-planb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:40px;margin-left:-2px;padding:6px 10px;border:2px solid var(--ink);color:#3a5052;font:400 12.5px/1.2 var(--mono);white-space:nowrap;cursor:default}.cmap .cmap-key button,.cmap .cmap-planb{padding:6px 7px}.cmap-key .cmap-planb{display:block;text-align:center;line-height:24px}@media (min-width:900px){.cmap.is-big .cmap-planb{flex:1;margin-left:0}.cmap.is-big .cmap-key button,.cmap.is-big .cmap-planb{padding:6px 3px;font-size:11.5px}}@media (max-width:600px){.cmap .cmap-planb{flex:1 1 auto;padding:6px 2px;font-size:11px}.cmap-key{flex-wrap:wrap}.cmap .cmap-key button{padding:6px 2px;font-size:11px}.cmap .cmap-key i{width:9px;margin-right:3px}}</style>' +
     '<div class="cmap-box"><svg role="img" aria-label="Terrain map of US 40 from Kremmling over Berthoud Pass, with candidate sites and the links between them"><g></g><g class="cmap-rays"></g><g></g></svg>' +
     '<div class="cmap-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button></div>' +
     '<button type="button" class="cmap-full" data-full>Full screen</button></div>' +
     '<div class="cmap-side"><div class="cmap-bar"><select aria-label="Pick a site"></select><div class="cmap-key" role="group" aria-label="Show or hide links by color">' +
     ['G', 'Y', 'R'].map(c => '<button type="button" data-c="' + c + '" aria-pressed="' + st.show[c] + '"><i style="background-color:' + (c === 'Y' ? '#eccf7a' : C[c]) + ';border-color:' + (c === 'Y' ? '#d9b856' : C[c]) + '"></i>' + { G: 'Should work', Y: 'Might', R: 'Blocked' }[c] + '</button>').join('') +
-    '<span class="cmap-planb"><i style="background-color:#eda268;border-color:#eda268"></i>Plan B</span>' +
+    '<span class="cmap-planb"><i style="background-color:#eda268;border-color:#eda268"></i>Rather not</span>' +
     '</div></div><div class="cmap-info" aria-live="polite"></div></div>';
   const $ = s => root.querySelector(s), box = $('.cmap-box'), svg = $('svg'), base = svg.children[0], beams = svg.children[1], dyn = svg.children[2], info = $('.cmap-info'), sel = $('select');
-  sel.innerHTML = '<option value="">Every candidate</option><option value="' + KNET + '">kNET, online</option>' + N.slice(0, NS).map((n, i) => '<option value="' + i + '">' + esc(n.n) + '</option>').join('');
+  sel.innerHTML = '<option value="">All sites</option><option value="' + KNET + '">kNET, online</option>' + N.slice(0, NS).map((n, i) => '<option value="' + i + '">' + esc(n.n) + '</option>').join('');
 
   const P = (d, col, w, x) => '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linejoin="round" vector-effect="non-scaling-stroke" ' + (x || '') + '/>';
   // the Divide as one flowing ridge line: the surveyed points, lightly smoothed
@@ -155,7 +155,7 @@
   const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   function panel() {
     const s = st.site; let o = '';
-    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. That line is the way east along US 40, and it starts by hopping from kNET to Red Mountain. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them. Orange is only a plan B.</p>';
+    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. That line is the way east along US 40, and it starts by hopping from kNET to Red Mountain. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them. Orange could work, but I\u2019d rather not.</p>';
     else if (s !== null) {
       const n = N[s], my = L.filter(l => l.a === s || l.b === s), c = { G: 0, Y: 0, R: 0 }; my.forEach(l => c[l.c]++);
       o = '<h4>' + esc(n.n) + ' <span class="status status--' + (s === KNET ? 'online' : 'candidate') + '">' + (s === KNET ? 'Online' : 'Candidate') + '</span></h4>' +
