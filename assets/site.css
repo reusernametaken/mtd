@@ -653,3 +653,45 @@ body {
   .cmap-key button { flex: 1 1 auto; padding: 6px 4px; font-size: 12px; }
   .cmap-key button:first-child { margin-left: 0; }
 }
+
+/* ---------- the headline is the way home, on every page ---------- */
+.home-link { position: absolute; z-index: 3; left: 6%; right: 6%; top: 4.6%; height: 15.4%; -webkit-tap-highlight-color: rgba(236, 142, 67, .25); }
+.home-link:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+/* ---------- the QR sign on the poster. Positions follow the poster ---------- */
+.sign-link, .take-code { position: absolute; z-index: 4; left: 9.85%; top: 71.05%; width: 21.84%; height: 20.11%; cursor: pointer; }
+.sign-link:hover, .sign-link:focus-visible { outline: 3px solid #0C1413; outline-offset: 0; }
+
+/* ---------- /qr/, where the QR code lands ----------
+   Mouse: the Print tab lays the printable version over the poster. Touch: the Share tab opens a card with the code, big. */
+.poster-frame:has(.take) { overflow: visible; }
+.poster-printable { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.is-printable .poster-printable { opacity: 1; }
+.take { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.take-code, .take-tab, .take-note { pointer-events: auto; }
+.take-side { position: absolute; left: 31.54%; right: 3%; top: 71.05%; }
+.take-tab { position: absolute; left: 0; top: 0; margin: 0; padding: 8px 12px 7px; border: 1.5px solid #0C1413; border-radius: 0; background: #f3e7cb; color: #0C1413; font: 700 14px/1.2 var(--mono); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .35s ease; -webkit-tap-highlight-color: transparent; }
+.take-tab::before { content: ""; position: absolute; inset: -8px -10px; }
+.take-tab:hover, .take-tab:focus-visible { outline: 3px solid var(--orange); outline-offset: 0; }
+.is-printable .take-tab { background: #fff; }
+.take-note { position: absolute; left: 0; top: 32px; width: min(272px, 100%); box-sizing: border-box; padding: 10px 11px 11px; border: 1.5px solid #0C1413; background: #fff; color: #0C1413; font: 400 14.5px/1.4 var(--mono); visibility: hidden; opacity: 0; transition: opacity .2s ease, visibility 0s .2s; }
+.is-printable .take-note { visibility: visible; opacity: 1; transition: opacity .2s ease; }
+.take-note p { margin: 0 0 9px; }
+.take-go { display: flex; }
+.take-go a, .take-go button { flex: 1 1 0; margin: 0; padding: 10px 4px 9px; border: 1.5px solid #0C1413; border-radius: 0; background: var(--orange); color: #0C1413; font: 700 15px/1.2 var(--mono); text-align: center; text-decoration: none; cursor: pointer; }
+.take-go a:hover, .take-go button:hover, .take-go a:focus-visible, .take-go button:focus-visible { background: #0C1413; color: #f3e7cb; outline: none; }
+.take-open { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .js .take-print, .js .take-note { display: none; }
+  .js .take-open { display: block; }
+}
+@media (max-width: 520px) { .take-tab { padding: 6px 9px 5px; font-size: 13px; } .take-note { top: 27px; } }
+.share-card { box-sizing: border-box; width: min(340px, calc(100vw - 32px)); padding: 14px 16px 16px; border: 2px solid #0C1413; background: #f3e7cb; color: #0C1413; font: 400 15.5px/1.45 var(--mono); text-align: center; }
+.share-card::backdrop { background: rgba(12, 20, 19, .62); }
+.share-code svg { display: block; width: 100%; height: auto; }
+.share-card p { margin: 2px 0 12px; }
+.share-card .share-more { margin: 12px 0 0; font-size: 14px; }
+.share-more a { color: #8f4508; }
+.share-x { position: absolute; right: 2px; top: 0; width: 44px; height: 40px; padding: 0; border: 0; background: none; color: #0C1413; font: 700 24px/1 var(--mono); cursor: pointer; }
+.share-x:focus-visible { outline: 3px solid var(--orange); outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { .poster-printable, .take-tab, .take-note { transition: none; } }
