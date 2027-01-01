@@ -3,11 +3,12 @@
    Every load starts it somewhere random, never at Fisher's.
    /map/?blob=off removes it in one browser. /map/?blob=on sets it loose again.
    To hide it from everyone, set EVERYONE to false.
-   Its picture is blob.png, one row per mood. No libraries, no tracking. */
+   Its picture is blob.png, one row per mood. Its note carries the poster's QR code, and stays up half a minute so there's time to scan it. No libraries, no tracking. */
 (function () {
   'use strict';
   const EVERYONE = true;
   const LINE = 'Let\u2019s mesh a divide or two.\u00A0\u{1F3F3}\uFE0F\u200D\u{1F308}';
+  const CODE = '/assets/qr.png?v=1';           // the poster's QR code, bare
   const AWAY = [.3, 1.3], STAY = [1.5, 4];   // seconds out of sight, seconds in any one place
 
   const KEY = 'map-blob', ask = new URLSearchParams(location.search).get('blob');
@@ -34,9 +35,10 @@
     '.blob canvas{width:' + FW * S + 'px;height:' + FH * S + 'px}' +
     '.blob-hit{position:absolute;left:' + 5 * S + 'px;right:' + 6 * S + 'px;top:' + 7 * S + 'px;height:' + (BASE - 7) * S + 'px;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     '.blob-ring{position:absolute;left:0;top:0}' +
-    '.blob-note{position:absolute;left:0;top:0;max-width:calc(100vw - 20px);padding:11px 13px 8px;background:#fff;color:#0C1413;border:2px solid #0C1413;box-shadow:0 3px 10px rgba(63,93,104,.35);pointer-events:auto;font-family:\'Courier New\',ui-monospace,Consolas,monospace}' +
+    '.blob-note{position:absolute;left:0;top:0;max-width:calc(100vw - 20px);padding:12px 16px 16px;background:#fff;color:#0C1413;border:2px solid #0C1413;box-shadow:0 3px 10px rgba(63,93,104,.35);pointer-events:auto;font-family:\'Courier New\',ui-monospace,Consolas,monospace}' +
     '.blob-note p{margin:0;font-size:13.5px;font-weight:700;line-height:1.4}' +
-    '.blob-note button{display:block;margin:0 -8px -5px auto;padding:9px 8px 9px 22px;border:0;background:none;color:#3a5052;font:400 11px/1.2 inherit;font-family:inherit;text-decoration:underline;cursor:pointer}' +
+    '.blob-note img{display:block;width:164px;height:164px;margin:-4px -16px -16px;image-rendering:crisp-edges;image-rendering:pixelated}' +   // the code is 132 across; the rest is its own white margin, hung outside the text so the code lines up with it
+    '.blob-note button{position:absolute;right:5px;bottom:3px;margin:0;padding:9px 8px 9px 22px;border:0;background:none;color:#3a5052;font:400 11px/1.2 inherit;font-family:inherit;text-decoration:underline;cursor:pointer}' +
     '.blob-tail{position:absolute;width:11px;height:11px;background:#fff;border:solid #0C1413;border-width:0 2px 2px 0;transform:rotate(45deg)}' +
     '.blob-tail.is-up{border-width:2px 0 0 2px}' +
     '@media print{.blob-layer{display:none}}';
@@ -148,7 +150,7 @@
   function say() {
     if (note) return;
     note = make('div', 'blob-note', layer); layer.style.zIndex = 60;   // over the phone menu tabs while it's up
-    note.innerHTML = '<i class="blob-tail"></i><p></p><button type="button" tabindex="-1">filter</button>'; note.querySelector('p').textContent = LINE;
+    note.innerHTML = '<i class="blob-tail"></i><p></p><img src="' + CODE + '" width="164" height="164" alt="QR code for mTd.2203.fyi"><button type="button" tabindex="-1">filter</button>'; note.querySelector('p').textContent = LINE;
     note.querySelector('button').addEventListener('click', () => { drop(); retreat('keep'); });
     pin();
     if (!calm) { const at = note.style.transform; note.animate([{ transform: at + ' scale(.5)', opacity: 0 }, { transform: at + ' scale(1.06)', opacity: 1 }, { transform: at, opacity: 1 }], { duration: 170, easing: 'steps(4)' }); }
@@ -303,7 +305,7 @@
     },
     tired() { loop('tired', 7); if (t > hold) { tired = 0; go('idle', rnd(.3, .8)); } },
     caught() { sink = mix(from, 0, t / .08); if (t > .25) say(); if (play('splat', 12)) go('talk'); },
-    talk() { loop('idle', 8); if (t > 9) hush(); }
+    talk() { loop('idle', 8); if (t > 30) hush(); }
   };
 
   function paint(dt) {
@@ -388,5 +390,6 @@
     mode = 'still'; still();
     window.addEventListener('scroll', sit, true); window.addEventListener('resize', sit); setInterval(() => { if (perch.home) sit(); }, 200);
   };
+  new Image().src = CODE;
   sheet.src = '/assets/blob.png?v=20261231n';
 })();
