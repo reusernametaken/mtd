@@ -11,10 +11,11 @@
   const N = D.N.concat(D.ray.q), id = {}, QUIET = D.N.length;   // the last one is a proven repeater that has gone quiet. It shows with the rays
   N.forEach((n, i) => { if (n.i) id[n.i] = i; });
   const TREES = new Set([10,54,55,56,83,100,101,108,110,117,141,144,148,149,152,153,160,161,162,163,164,165,168,176,179,187,193,196,198,199,200,201,202,203,204,205,206,208,209,210,211,214,215,217,218]);   // lines that would leave or arrive through standing trees
-  const cls = (m, clr, k) => m >= 20 && clr > -25 && !TREES.has(k) ? 'G' : m >= -10 ? 'Y' : 'R';   // ground or trees clearly in the way is never green
-  const L = D.R.map((r, k) => ({ k, a: r[0], b: r[1], m: r[2], mi: r[3], clr: r[4], cd: r[5], ea: r[6], eb: r[7], c: cls(r[2], r[4], k) }));
+  const cls = (m, clr, k) => m >= 20 && clr >= 0 && !TREES.has(k) ? 'G' : m >= -10 ? 'Y' : 'R';   // ground or trees clearly in the way is never green
+  const OFF = new Set([2,11,20,47,56,65,74,83,92,101,110]);   // links left off the map
+  const L = D.R.map((r, k) => ({ k, a: r[0], b: r[1], m: r[2], mi: r[3], clr: r[4], cd: r[5], ea: r[6], eb: r[7], c: cls(r[2], r[4], k) })).filter(l => !OFF.has(l.k));
   const between = (a, b) => L.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
-  const ROUTE = [KNET, id.bross, id.chauncey, id.fishers];
+  const ROUTE = [KNET, id.red, id.bross, id.chauncey, id.fishers];
   const RL = ROUTE.slice(1).map((b, i) => between(ROUTE[i], b));
   const PROF = (() => { const b = atob(D.prof), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); })();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -45,9 +46,10 @@
   const go = (x, y, up) => '<g class="cmap-go">' + P('M' + x + ' ' + y + 'l66 ' + up + 'M' + (x + 52) + ' ' + (y + up * .8 - 11) + 'L' + (x + 66) + ' ' + (y + up) + 'L' + (x + 52) + ' ' + (y + up * .8 + 11), SOFT, 3, 'stroke-linecap="round"') + '</g>';   // onward, toward the metro
   const SHEEP = 16, PTARMIGAN = 18, RAY = D.ray.y.map(y => ({ a: y[0], g: y[1], w: y[4] || 0, p: D.ray.r[y[1]].slice(y[2], y[3] + 1) })), pts = p => p.map(q => q.join(' ')).join('L'), cone = y => 'M' + (N[y.a].x + y.w * .3) + ' ' + (N[y.a].y - y.w) + 'L' + pts(y.p) + (y.w ? 'L' + (N[y.a].x - y.w * .3) + ' ' + (N[y.a].y + y.w) + 'A' + y.w * 1.044 + ' ' + y.w * 1.044 + ' 0 0 1 ' + (N[y.a].x + y.w * .3) + ' ' + (N[y.a].y - y.w) : '') + 'Z', twin = RAY.find(y => y.a === id.green);   // w: a short ray starts a little wide, or it would be too thin to see
   beams.innerHTML = '<style>.cmap-pulse{animation:cmap-pulse 5s ease-in-out infinite}@keyframes cmap-pulse{0%,100%{opacity:1}50%{opacity:.45}}.cmap-go{animation:cmap-go 9s ease-in-out infinite;opacity:.8}@keyframes cmap-go{0%,72%,100%{transform:none;opacity:.8}84%{transform:translateX(13px);opacity:1}}@media (prefers-reduced-motion:reduce){.cmap-pulse,.cmap-go{animation:none}}</style><defs>' +
-    RAY.map((y, i) => { const m = y.p[y.p.length >> 1]; return '<linearGradient id="cmap-ray' + i + '" gradientUnits="userSpaceOnUse" x1="' + N[y.a].x + '" y1="' + N[y.a].y + '" x2="' + m[0] + '" y2="' + m[1] + '"><stop offset="0" stop-color="' + SOFT + '" stop-opacity=".9"/><stop offset="1" stop-color="' + SOFT + '" stop-opacity=".66"/></linearGradient>'; }).join('') + '</defs><g class="cmap-pulse">' +
+    RAY.map((y, i) => { const m = y.p[y.p.length >> 1]; return '<linearGradient id="cmap-ray' + i + '" gradientUnits="userSpaceOnUse" x1="' + N[y.a].x + '" y1="' + N[y.a].y + '" x2="' + m[0] + '" y2="' + m[1] + '"><stop offset="0" stop-color="' + SOFT + '" stop-opacity=".9"/><stop offset=".6" stop-color="' + SOFT + '" stop-opacity=".72"/><stop offset="1" stop-color="' + SOFT + '" stop-opacity="0"/></linearGradient>'; }).join('') +
+    D.ray.r.map((p, i) => { const a = p[0], b = p[p.length - 1]; return '<linearGradient id="cmap-lit' + i + '" gradientUnits="userSpaceOnUse" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '">' + [[0, 0], [.25, .6], [.75, .6], [1, 0]].map(q => '<stop offset="' + q[0] + '" stop-color="' + SOFT + '" stop-opacity="' + q[1] + '"/>').join('') + '</linearGradient>'; }).join('') + '</defs><g class="cmap-pulse">' +
     RAY.map((y, i) => '<path data-ray="' + i + '" d="' + cone(y) + (y.a === SHEEP ? cone(twin) : '') + '" fill="url(#cmap-ray' + i + ')"/>').join('') + '</g>' +
-    D.ray.r.map((p, i) => '<g data-ridge="' + i + '">' + P('M' + pts(p), SOFT, 4.6, 'stroke-linecap="round" stroke-opacity=".95"') + go(Math.max(...p.map(q => q[0])) + 12, D.ray.o[i], -6) + '</g>').join('') +
+    D.ray.r.map((p, i) => '<g data-ridge="' + i + '">' + P('M' + pts(p), 'url(#cmap-lit' + i + ')', 10, 'stroke-linecap="round"') + go(Math.max(...p.map(q => q[0])) + 12, D.ray.o[i], -6) + '</g>').join('') +
     '<g data-onward>' + go(N[id.mines].x + 20, N[id.mines].y - 8, -20) + '</g>';
   const AIM = between(id.chauncey, id.mines);   // the one line to Mines Peak that turns yellow with the rays
   const inStep = g => { if (g.getAnimations) g.querySelectorAll('.cmap-pulse,.cmap-go').forEach(e => e.getAnimations().forEach(a => { a.startTime = 0; })); };
@@ -68,7 +70,7 @@
     if (many) {
       o += by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('Y').map(l => ln(l, .8, .62, SOFT)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('');
       o += US;
-      if (st.show.G) o += RL.map(l => ln(l, 11, .95, '#fff') + ln(l, 6.5, 1, C.G)).join('');
+      if (st.show.G) o += RL.map(l => ln(l, 8.4, .95, '#fff') + ln(l, 4.8, 1, C.G)).join('');
     } else {
       o += US;
       o += by('R').map(l => ln(l, 1.4, .6, C.R)).join('') + by('Y').map(l => ln(l, 3, .95, SOFT)).join('') + by('G').map(l => ln(l, 6, .8, '#fff') + ln(l, 3.8, 1, C.G)).join('');
@@ -114,7 +116,7 @@
     if (s !== KNET) put('kNET', N[KNET].x, N[KNET].y, z + 1, 700, INK, 11, true);
     D.sh.forEach(shield);
     if (many) {
-      ROUTE.slice(1).forEach(i => put(N[i].s, N[i].x, N[i].y, z + 1, 700, INK, 11, true, 'data-s="' + i + '" style="cursor:pointer"'));
+      ROUTE.slice(1).forEach(i => (i === id.red && small && atHome) || put(N[i].s, N[i].x, N[i].y, z + 1, 700, INK, 11, true, 'data-s="' + i + '" style="cursor:pointer"'));
     }
     if (s !== id.mines) put(N[id.mines].s, N[id.mines].x, N[id.mines].y, z, 700, '#3a5052', 10, false, 'data-s="' + id.mines + '" style="cursor:pointer"');
     put('The Divide', 1301, 205, z - 1, 700, '#7a4a2c', 7, false);
@@ -181,7 +183,7 @@
     const d = t.dataset;
     if (d.z) zoom(d.z === 'in' ? .62 : 1 / .62);
     else if (d.c) { st.show[d.c] = !st.show[d.c]; t.setAttribute('aria-pressed', st.show[d.c]); if (atHome) home(); draw(); }
-    else if (d.l) { st.line = L[+d.l]; draw(); panel(); }
+    else if (d.l) { st.line = L.find(l => l.k === +d.l); draw(); panel(); }
     else if (d.s) pick(+d.s === st.site ? null : +d.s);
     else full();
   });
