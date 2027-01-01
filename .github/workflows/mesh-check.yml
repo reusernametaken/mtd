@@ -1,0 +1,33 @@
+# Once a day, checks which black lines on /map/ still carry traffic. The result
+# goes to mesh-check.json on the mesh-check branch, and the page reads it there.
+# The branch keeps the daily saves out of the site's own history.
+name: Mesh check
+on:
+  schedule:
+    - cron: '47 10 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/mesh-check/**', '.github/workflows/mesh-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: mesh-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: mesh-check
+          path: out
+      - name: Check
+        run: python3 .github/mesh-check/check.py out/mesh-check.json
+      - name: Save
+        run: |
+          cd out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mesh-check.json
+          git diff --cached --quiet || { git commit --quiet -m "Mesh check $(date -u +'%Y-%m-%d %H:%M') UTC" && git push --quiet; }

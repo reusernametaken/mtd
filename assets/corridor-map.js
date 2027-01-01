@@ -14,6 +14,8 @@
   const cls = (m, clr, k) => m >= 20 && clr >= 0 && !TREES.has(k) ? 'G' : m >= -10 ? 'Y' : 'R';   // ground or trees clearly in the way is never green
   const OFF = new Set([2,11,20,47,56,65,74,83,92,101,110]);   // links left off the map
   const L = D.R.map((r, k) => ({ k, a: r[0], b: r[1], m: r[2], mi: r[3], clr: r[4], cd: r[5], ea: r[6], eb: r[7], c: cls(r[2], r[4], k) })).filter(l => !OFF.has(l.k) && !N[l.a].gone && !N[l.b].gone);
+  let works = D.L, asof = '2027-01-01T01:31:00Z';   // the black lines, and when they were last checked. A daily check replaces both
+  const KNOWN = new Set(D.L.concat([[16, 22]]).map(String)), day = () => new Date(asof).toLocaleDateString('en-US', { timeZone: 'America/Denver', month: 'short', day: 'numeric' });
   const between = (a, b) => L.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
   const ROUTE = [KNET, id.bross, id.chauncey, id.fishers];
   const RL = ROUTE.slice(1).map((b, i) => between(ROUTE[i], b));
@@ -24,11 +26,11 @@
   let vb = { x: 0, y: 0, w: W, h: H }, big = false, live = false, atHome = true;
 
   root.classList.add('is-ready');
-  root.innerHTML = '<style>#corridor-map .cmap-bar{display:block}#corridor-map .cmap-bar select{width:100%}#corridor-map .cmap-key{display:flex;flex-wrap:wrap;margin:-2px 0 0;padding:2px 0 0 2px}#corridor-map .cmap-key>*{flex:1 1 auto;margin:-2px 0 0 -2px;padding:6px 5px;font-size:12px}#corridor-map .cmap-key i{width:14px;margin-right:6px}.cmap-does{box-sizing:border-box;min-height:40px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 12px/24px var(--mono);text-align:center;white-space:nowrap;cursor:default}#corridor-map .cmap-key>.cmap-brk{display:none}@media (max-width:600px){#corridor-map .cmap-key>*{padding:6px 2px;font-size:11px}.cmap-does{line-height:22px}#corridor-map .cmap-key i{width:9px;margin-right:3px}#corridor-map .cmap-key>.cmap-brk{display:block;flex:0 0 100%;height:0;margin:0;padding:0}}@media (max-width:350px){#corridor-map .cmap-key>.cmap-brk{display:none}}@media (min-width:900px){#corridor-map.is-big .cmap-key>.cmap-brk{display:block;flex:0 0 100%;height:0;margin:0;padding:0}}</style>' +
+  root.innerHTML = '<style>#corridor-map .cmap-bar{display:block}#corridor-map .cmap-bar select{width:100%}#corridor-map .cmap-key{display:flex;flex-wrap:wrap;margin:-2px 0 0;padding:2px 0 0 2px}#corridor-map .cmap-key>*{flex:1 1 auto;margin:-2px 0 0 -2px;padding:6px 5px;font-size:12px}#corridor-map .cmap-key i{width:14px;margin-right:6px}.cmap-does{box-sizing:border-box;min-height:40px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 12px/24px var(--mono);text-align:center;white-space:nowrap;cursor:default}#corridor-map .cmap-key>.cmap-brk{display:none}@media (max-width:600px){#corridor-map .cmap-key>*{padding:6px 2px;font-size:11px}.cmap-does{line-height:22px}#corridor-map .cmap-key i{width:9px;margin-right:3px}#corridor-map .cmap-key>.cmap-brk{display:block;flex:0 0 100%;height:0;margin:0;padding:0}}@media (max-width:384px){#corridor-map .cmap-key>.cmap-brk{display:none}}@media (min-width:900px){#corridor-map.is-big .cmap-key>.cmap-brk{display:block;flex:0 0 100%;height:0;margin:0;padding:0}}</style>' +
     '<div class="cmap-box"><svg role="img" aria-label="Terrain map of US 40 from Kremmling over Berthoud Pass, with candidate sites and the links between them"><g></g><g></g><g class="cmap-rays"></g><g></g></svg>' +
     '<div class="cmap-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button></div>' +
     '<button type="button" class="cmap-full" data-full>Full screen</button></div>' +
-    '<div class="cmap-side"><div class="cmap-bar"><select aria-label="Pick a site"></select><div class="cmap-key" role="group" aria-label="Show or hide links by color"><span class="cmap-does"><i style="background-color:' + INK + ';border-color:' + INK + '"></i>Does work</span>' +
+    '<div class="cmap-side"><div class="cmap-bar"><select aria-label="Pick a site"></select><div class="cmap-key" role="group" aria-label="Show or hide links by color"><span class="cmap-does"><i style="background-color:' + INK + ';border-color:' + INK + '"></i>Does work <span class="cmap-asof">(' + day() + ')</span></span>' +
     ['G', 'Y', 'R'].map(c => '<button type="button" data-c="' + c + '" aria-pressed="' + st.show[c] + '"><i style="background-color:' + (c === 'Y' ? '#ffe033' : C[c]) + ';border-color:' + (c === 'Y' ? '#d9b400' : C[c]) + '"></i>' + { G: 'Should work', Y: 'Might', R: 'Nope' }[c] + '</button>' + (c === 'Y' ? '<span class="cmap-brk" aria-hidden="true"></span>' : '')).join('') +
     '<button type="button" class="cmap-planb" data-nah aria-pressed="false"><i style="background-color:#f0904a;border-color:#f0904a"></i>Rather not</button>' +
     '</div></div><div class="cmap-info" aria-live="polite"></div></div>';
@@ -83,7 +85,7 @@
     let o = '';
     const planb = st.nah && (many || s === KNET);
     if (planb) nots = dots(N[KNET], PLANB, 0, 9.5 * k, 5, PLANB.c, WALK) + dots(PLANB, N[BALDY], 9.5 * k, 0, 5, PLANB.c, WALK);
-    const does = D.L.map(p => ln({ a: p[0], b: p[1] }, 1.5, .78, INK)).join('');   // links that carry traffic today
+    const does = works.map(p => ln({ a: p[0], b: p[1] }, 1.5, .78, INK)).join('');   // links that carried traffic in the week before the check
     under.innerHTML = many ? by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('') : '';   // the rays go over these
     if (many) {
       o += by('Y').map(l => ln(l, .8, .45, SOFT)).join('') + does;
@@ -186,7 +188,7 @@
   }
   function panel() {
     const s = st.site; let o = '';
-    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. That line is the way east along US 40. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them. Black stays on, because it already works. ' + (st.nah ? 'Orange could work, but I\u2019d rather not.' : '') + '</p>';
+    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. That line is the way east along US 40. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them. Black stays on, because it already works: each line carried traffic in the week before ' + day() + '. ' + (st.nah ? 'Orange could work, but I\u2019d rather not.' : '') + '</p>';
     else if (s !== null) {
       const n = N[s], my = L.filter(l => l.a === s || l.b === s), c = { G: 0, Y: 0, R: 0 }; my.forEach(l => c[l.c]++);
       o = '<h4>' + esc(n.n) + ' <span class="status status--' + (s === KNET ? 'online' : 'candidate') + '">' + (s === KNET ? 'Online' : 'Candidate') + '</span></h4>' +
@@ -244,4 +246,10 @@
 
   new ResizeObserver(() => { if (box.clientWidth === cw || !box.clientWidth) return; cw = box.clientWidth; if (atHome) home(); clamp(); draw(); if (st.line) panel(); }).observe(box);
   home(); draw(); panel();
+  // the newest daily check (.github/mesh-check). If it can't be read, the lines and date above stand
+  fetch('https://raw.githubusercontent.com/reusernametaken/mtd/mesh-check/mesh-check.json').then(r => r.json()).then(j => {
+    if (!Array.isArray(j.on) || !(Date.parse(j.checked) > Date.parse(asof))) return;
+    works = j.on.filter(p => KNOWN.has(String(p))); asof = j.checked;
+    $('.cmap-asof').textContent = '(' + day() + ')'; draw(); if (st.site === null && !st.line) panel();
+  }).catch(() => {});
 })();
