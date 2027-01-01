@@ -24,27 +24,31 @@
   let vb = { x: 0, y: 0, w: W, h: H }, big = false, live = false, atHome = true;
 
   root.classList.add('is-ready');
-  root.innerHTML =
+  root.innerHTML = '<style>.cmap-planb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:40px;margin-left:-2px;padding:6px 10px;border:2px solid var(--ink);color:#3a5052;font:400 12.5px/1.2 var(--mono);white-space:nowrap;cursor:default}.cmap-key .cmap-planb{display:block;text-align:center;line-height:24px}.cmap.is-big .cmap-planb{flex:1;margin-left:0;padding:6px 4px}@media (max-width:600px){.cmap-planb{flex:1 1 auto;padding:6px 3px;font-size:11.5px}.cmap-key{flex-wrap:wrap}.cmap .cmap-key button{padding:6px 3px;font-size:11.5px}.cmap .cmap-key i{width:10px;margin-right:4px}}</style>' +
     '<div class="cmap-box"><svg role="img" aria-label="Terrain map of US 40 from Kremmling over Berthoud Pass, with candidate sites and the links between them"><g></g><g class="cmap-rays"></g><g></g></svg>' +
     '<div class="cmap-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button></div>' +
     '<button type="button" class="cmap-full" data-full>Full screen</button></div>' +
     '<div class="cmap-side"><div class="cmap-bar"><select aria-label="Pick a site"></select><div class="cmap-key" role="group" aria-label="Show or hide links by color">' +
     ['G', 'Y', 'R'].map(c => '<button type="button" data-c="' + c + '" aria-pressed="' + st.show[c] + '"><i style="background-color:' + (c === 'Y' ? '#eccf7a' : C[c]) + ';border-color:' + (c === 'Y' ? '#d9b856' : C[c]) + '"></i>' + { G: 'Should work', Y: 'Might', R: 'Blocked' }[c] + '</button>').join('') +
+    '<span class="cmap-planb"><i style="background-color:#eda268;border-color:#eda268"></i>Plan B</span>' +
     '</div></div><div class="cmap-info" aria-live="polite"></div></div>';
   const $ = s => root.querySelector(s), box = $('.cmap-box'), svg = $('svg'), base = svg.children[0], beams = svg.children[1], dyn = svg.children[2], info = $('.cmap-info'), sel = $('select');
   sel.innerHTML = '<option value="">Every candidate</option><option value="' + KNET + '">kNET, online</option>' + N.slice(0, NS).map((n, i) => '<option value="' + i + '">' + esc(n.n) + '</option>').join('');
 
   const P = (d, col, w, x) => '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linejoin="round" vector-effect="non-scaling-stroke" ' + (x || '') + '/>';
+  // the Divide as one flowing ridge line: the surveyed points, lightly smoothed
+  const FLOW = (() => { const p = D.div.slice(1).split('L').map(q => q.split(' ').map(Number)), a = p.map((q, i) => i && i < p.length - 1 ? [0, 1].map(j => (p[i - 1][j] + 2 * q[j] + p[i + 1][j]) / 4) : q); let d = 'M' + a[0].join(' '); for (let i = 1; i < a.length - 1; i++) d += 'Q' + a[i].map(v => v.toFixed(1)).join(' ') + ' ' + [0, 1].map(j => ((a[i][j] + a[i + 1][j]) / 2).toFixed(1)).join(' '); return d + 'L' + a[a.length - 1].join(' '); })();
   base.innerHTML = '<image href="' + src + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>' +
     '<path d="' + D.wat + '" fill="#9fb9c4"/>' +
-    P(D.div, '#fff', 5, 'stroke-opacity=".6"') + P(D.div, '#7a4a2c', 2, 'stroke-dasharray="9 6"') +
+    P(FLOW, '#35505f', 6.4, 'stroke-linecap="round"') + P(FLOW, '#fff', 2.6, 'stroke-linecap="round"') +
     P(D.i70 + D.co9, '#fff', 3.6, 'stroke-opacity=".8"') + P(D.i70 + D.co9, '#8b877c', 1.6) +
     '';
 
   // Rays: which stretches of the Divide a repeater could aim at. They come on with Might. Drawn once and left alone, so the slow pulse never skips
+  const PLANB = { x: 411, y: 86, n: 'Gore Pass hill', c: '#eda268' };   // a backup spot. Shown softly, not a candidate, nothing to tap
   const SOFT = '#eccf7a';   // one quiet yellow for everything that might work
   const go = (x, y, up) => '<g class="cmap-go">' + P('M' + x + ' ' + y + 'l66 ' + up + 'M' + (x + 52) + ' ' + (y + up * .8 - 11) + 'L' + (x + 66) + ' ' + (y + up) + 'L' + (x + 52) + ' ' + (y + up * .8 + 11), SOFT, 3, 'stroke-linecap="round"') + '</g>';   // onward, toward the metro
-  const SHEEP = 16, PTARMIGAN = 18, RAY = D.ray.y.map(y => ({ a: y[0], g: y[1], w: y[4] || 0, p: D.ray.r[y[1]].slice(y[2], y[3] + 1) })), pts = p => p.map(q => q.join(' ')).join('L'), cone = y => 'M' + (N[y.a].x + y.w * .3) + ' ' + (N[y.a].y - y.w) + 'L' + pts(y.p) + (y.w ? 'L' + (N[y.a].x - y.w * .3) + ' ' + (N[y.a].y + y.w) + 'A' + y.w * 1.044 + ' ' + y.w * 1.044 + ' 0 0 1 ' + (N[y.a].x + y.w * .3) + ' ' + (N[y.a].y - y.w) : '') + 'Z', twin = RAY.find(y => y.a === id.green);   // w: a short ray starts a little wide, or it would be too thin to see
+  const SHEEP = 16, PTARMIGAN = 18, BALDY = 23, RAY = D.ray.y.map(y => ({ a: y[0], g: y[1], w: y[4] || 0, p: D.ray.r[y[1]].slice(y[2], y[3] + 1) })), pts = p => p.map(q => q.join(' ')).join('L'), cone = y => 'M' + (N[y.a].x + y.w * .3) + ' ' + (N[y.a].y - y.w) + 'L' + pts(y.p) + (y.w ? 'L' + (N[y.a].x - y.w * .3) + ' ' + (N[y.a].y + y.w) + 'A' + y.w * 1.044 + ' ' + y.w * 1.044 + ' 0 0 1 ' + (N[y.a].x + y.w * .3) + ' ' + (N[y.a].y - y.w) : '') + 'Z', twin = RAY.find(y => y.a === id.green);   // w: a short ray starts a little wide, or it would be too thin to see
   beams.innerHTML = '<style>.cmap-pulse{animation:cmap-pulse 5s ease-in-out infinite}@keyframes cmap-pulse{0%,100%{opacity:1}50%{opacity:.45}}.cmap-go{animation:cmap-go 9s ease-in-out infinite;opacity:.8}@keyframes cmap-go{0%,72%,100%{transform:none;opacity:.8}84%{transform:translateX(13px);opacity:1}}@media (prefers-reduced-motion:reduce){.cmap-pulse,.cmap-go{animation:none}}</style><defs>' +
     RAY.map((y, i) => { const m = y.p[y.p.length >> 1]; return '<linearGradient id="cmap-ray' + i + '" gradientUnits="userSpaceOnUse" x1="' + N[y.a].x + '" y1="' + N[y.a].y + '" x2="' + m[0] + '" y2="' + m[1] + '"><stop offset="0" stop-color="' + SOFT + '" stop-opacity=".9"/><stop offset=".6" stop-color="' + SOFT + '" stop-opacity=".72"/><stop offset="1" stop-color="' + SOFT + '" stop-opacity="0"/></linearGradient>'; }).join('') +
     D.ray.r.map((p, i) => { const a = p[0], b = p[p.length - 1]; return '<linearGradient id="cmap-lit' + i + '" gradientUnits="userSpaceOnUse" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '">' + [[0, 0], [.25, .6], [.75, .6], [1, 0]].map(q => '<stop offset="' + q[0] + '" stop-color="' + SOFT + '" stop-opacity="' + q[1] + '"/>').join('') + '</linearGradient>'; }).join('') + '</defs><g class="cmap-pulse">' +
@@ -66,6 +70,8 @@
     beams.querySelectorAll('[data-ridge]').forEach((e, i) => { e.style.visibility = RAY.some(y => y.g === i && lit(y)) ? '' : 'hidden'; });
     beams.querySelector('[data-onward]').style.visibility = aim ? '' : 'hidden';
     let o = '';
+    const planb = many || s === KNET;
+    if (planb) o += P('M' + N[KNET].x + ' ' + N[KNET].y + 'L' + PLANB.x + ' ' + PLANB.y, PLANB.c, 3.2, 'stroke-opacity=".85" stroke-linecap="round"');
     D.L.forEach(p => { o += ln({ a: p[0], b: p[1] }, 1.3, .55, '#22323b'); });
     if (many) {
       o += by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('Y').map(l => ln(l, .8, .62, SOFT)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('');
@@ -75,6 +81,7 @@
       o += US;
       o += by('R').map(l => ln(l, 1.4, .6, C.R)).join('') + by('Y').map(l => ln(l, 3, .95, SOFT)).join('') + by('G').map(l => ln(l, 6, .8, '#fff') + ln(l, 3.8, 1, C.G)).join('');
     }
+    if (planb && st.show.G) { const q = (w, op, col) => '<line x1="' + PLANB.x + '" y1="' + PLANB.y + '" x2="' + N[BALDY].x + '" y2="' + N[BALDY].y + '" stroke="' + col + '" stroke-width="' + w + '" stroke-opacity="' + op + '" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'; o += q(4.4, .75, '#fff') + q(2.3, 1, C.G); }   // the backup's own way to Baldy
     if (aim) o += '<g class="cmap-pulse">' + ln(AIM, many ? 2.4 : 3, .85, SOFT) + '</g>';
     if (st.line) o += ln(st.line, 12, .95, INK) + ln(st.line, 5, 1, C[st.line.c]);
     o += (many ? RL : mine.filter(l => st.show[l.c])).map(l => ln(l, 16, 0, '#000', 'data-l="' + l.k + '" style="cursor:pointer"')).join('');
@@ -87,6 +94,7 @@
         ' fill="' + (kn ? '#EC8E43' : '#fff') + '" stroke="' + (i === id.mines && aim ? SOFT : INK) + '" stroke-width="' + (on ? 3.2 : 2) * k + '"/></g>';
     };
     const order = N.slice(0, NS + 1).map((_, i) => i).sort((a, b) => (a === s) - (b === s) || ROUTE.includes(a) - ROUTE.includes(b));
+    if (planb) { const r = 4.8 * k; o += '<rect x="' + (PLANB.x - r) + '" y="' + (PLANB.y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" transform="rotate(45 ' + PLANB.x + ' ' + PLANB.y + ')" fill="' + CREAM + '" stroke="' + PLANB.c + '" stroke-width="' + 2.2 * k + '"/>'; }
     o += order.map(mark).join('');
     // labels: most important first, skipped when they would collide
     const boxes = [], pins = N.map(n => [n.x - 5 * k, n.y - 5 * k, n.x + 5 * k, n.y + 5 * k]), lab = [];
@@ -114,12 +122,13 @@
     };
     if (s !== null) put(N[s].s || N[s].n, N[s].x, N[s].y, z + 2, 700, INK, 14, true);
     if (s !== KNET) put('kNET', N[KNET].x, N[KNET].y, z + 1, 700, INK, 11, true);
+    if (planb) { const f = (z - 1.5) * k, w = PLANB.n.length * f * FW, x = Math.max(PLANB.x - 5 * k, vb.x + 5.2 * k + w / 2), y = PLANB.y - 14 * k, b = [x - w / 2 - 2 * k, y - f * .8, x + w / 2 + 2 * k, y + f * .25]; if (b[1] > vb.y + 2 * k && PLANB.x > vb.x && !hit(boxes, b)) { boxes.push(b); lab.push(text(PLANB.n, x, y, f, 'middle', 400, INK)); } }
     D.sh.forEach(shield);
     if (many) {
       ROUTE.slice(1).forEach(i => (i === id.red && small && atHome) || put(N[i].s, N[i].x, N[i].y, z + 1, 700, INK, 11, true, 'data-s="' + i + '" style="cursor:pointer"'));
     }
     if (s !== id.mines) put(N[id.mines].s, N[id.mines].x, N[id.mines].y, z, 700, '#3a5052', 10, false, 'data-s="' + id.mines + '" style="cursor:pointer"');
-    put('The Divide', 1301, 205, z - 1, 700, '#7a4a2c', 7, false);
+    put('The Divide', 1301, 205, z - 1, 700, '#35505f', 7, false);
     put('Berthoud Pass', D.pass_[0], D.pass_[1], z - 1, 700, '#5b3a22', 12, false);
     N.slice(0, NS).forEach((n, i) => { if (i !== s && i !== id.mines && !(many && ROUTE.includes(i))) put(n.s, n.x, n.y, z - 1, 700, '#3a5052', 9, false, 'data-s="' + i + '" style="cursor:pointer"'); });
     if (lit(RAY.find(y => y.a === QUIET))) put(N[QUIET].n, N[QUIET].x, N[QUIET].y, z - 1.5, 400, INK, 8, true);
@@ -146,7 +155,7 @@
   const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   function panel() {
     const s = st.site; let o = '';
-    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them.</p>';
+    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. That line is the way east along US 40, and it starts by hopping from kNET to Red Mountain. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them. Orange is only a plan B.</p>';
     else if (s !== null) {
       const n = N[s], my = L.filter(l => l.a === s || l.b === s), c = { G: 0, Y: 0, R: 0 }; my.forEach(l => c[l.c]++);
       o = '<h4>' + esc(n.n) + ' <span class="status status--' + (s === KNET ? 'online' : 'candidate') + '">' + (s === KNET ? 'Online' : 'Candidate') + '</span></h4>' +
@@ -161,7 +170,7 @@
   // pan and zoom
   const ratio = () => box.clientHeight / box.clientWidth;
   function clamp() { const a = ratio(); vb.w = Math.min(vb.w, W); vb.h = vb.w * a; if (vb.h > H) { vb.h = H; vb.w = H / a; } vb.x = Math.max(0, Math.min(W - vb.w, vb.x)); vb.y = Math.max(0, Math.min(H - vb.h, vb.y)); svg.style.touchAction = big || !atHome ? 'none' : 'pan-y'; }
-  function home() { const a = ratio(); vb = a > 1 ? { x: 440, y: 0, w: H / a, h: H } : st.show.Y ? a > .8 ? { x: 412, y: 0, w: 1120, h: 0 } : { x: 300, y: 14, w: 1470, h: 0 } : { x: 434, y: 0, w: box.clientWidth < 430 ? 972 : 1020, h: 0 }; atHome = true; clamp(); }
+  function home() { const a = ratio(); vb = a > 1 ? { x: 440, y: 0, w: H / a, h: H } : st.show.Y ? a > .8 ? { x: 384, y: 0, w: 1120, h: 0 } : { x: 300, y: 14, w: 1470, h: 0 } : { x: 384, y: 0, w: box.clientWidth < 430 ? 1038 : 1086, h: 0 }; atHome = true; clamp(); }
   function zoom(f, cx, cy) { const nx = cx === undefined ? vb.x + vb.w / 2 : cx, ny = cy === undefined ? vb.y + vb.h / 2 : cy, w = Math.max(150, Math.min(W, vb.w * f)), r = w / vb.w; vb.x = nx - (nx - vb.x) * r; vb.y = ny - (ny - vb.y) * r; vb.w = w; atHome = false; clamp(); draw(); }
   const ptr = new Map(); let moved = false, start = null, raf = 0;
   svg.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) moved = false; start = [e.clientX, e.clientY]; live = true; });
