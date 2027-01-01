@@ -67,7 +67,7 @@
   function draw() {
     const cw = svg.clientWidth || 520, k = vb.w / cw, small = cw < 430, s = st.site, many = s === null;
     const ln = (l, w, op, col, x) => '<line x1="' + N[l.a].x + '" y1="' + N[l.a].y + '" x2="' + N[l.b].x + '" y2="' + N[l.b].y + '" stroke="' + col + '" stroke-width="' + w + '" stroke-opacity="' + op + '" stroke-linecap="round" vector-effect="non-scaling-stroke" ' + (x || '') + '/>';
-    const WALK = ' class="cmap-walk" stroke-dasharray=".1 9.9"', dots = (a, b, w, col, x) => '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" vector-effect="non-scaling-stroke"' + x + '/>', walk = (a, b) => dots(N[a], N[b], 5.4, C.G, WALK);   // dots on the move
+    const WALK = ' class="cmap-walk" stroke-dasharray=".1 9.9"', dots = (a, b, w, col, x) => '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" vector-effect="non-scaling-stroke"' + x + '/>';   // dots on the move
     let nots = '';
     const mine = (many ? L.filter(l => l.a !== id.junction && l.b !== id.junction) : L.filter(l => l.a === s || l.b === s)).filter(l => !away(l.a) && !away(l.b)), aim = st.show.Y && mine.includes(AIM), by = c => st.show[c] ? mine.filter(l => l.c === c && !(many && RL.includes(l)) && !(aim && l === AIM)) : [];
     const lit = y => st.show.Y && (many || y.a === s);
@@ -81,7 +81,7 @@
     if (many) {
       o += by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('Y').map(l => ln(l, .8, .45, SOFT)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('');
       o += US;
-      if (st.show.G) o += RL.map((l, i) => st.nah && i < 2 ? ln(l, 8.4, .95, '#fff') + walk(ROUTE[i], ROUTE[i + 1]) : ln(l, 8.4, .95, '#fff') + ln(l, 4.8, 1, C.G)).join('');
+      if (st.show.G) o += RL.map(l => ln(l, 8.4, .95, '#fff') + ln(l, 4.8, 1, C.G)).join('');
     } else {
       o += US;
       o += by('R').map(l => ln(l, 1.4, .6, C.R)).join('') + by('Y').map(l => ln(l, 3, .95, SOFT)).join('') + by('G').map(l => ln(l, 6, .8, '#fff') + ln(l, 3.8, 1, C.G)).join('');
@@ -165,7 +165,7 @@
   const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   function panel() {
     const s = st.site; let o = '';
-    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. That line is the way east along US 40. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them. ' + (st.nah ? 'Orange could work, but I\u2019d rather not. The green dots are why: Red Mountain would serve US 40 better.' : '') + '</p>';
+    if (s === null && !st.line) o = '<p>Pick a diamond to see its links, or the thick line to see the ground under it. That line is the way east along US 40. The yellow rays show where a repeater could aim at the Divide. The hollow dot is Peak 9, quiet since December. Tap the colors to show or hide them. ' + (st.nah ? 'Orange could work, but I\u2019d rather not. The thick green line goes by way of Red Mountain, which would serve US 40 better.' : '') + '</p>';
     else if (s !== null) {
       const n = N[s], my = L.filter(l => (l.a === s || l.b === s) && !away(l.a) && !away(l.b)), c = { G: 0, Y: 0, R: 0 }; my.forEach(l => c[l.c]++);
       o = '<h4>' + esc(n.n) + ' <span class="status status--' + (s === KNET ? 'online' : 'candidate') + '">' + (s === KNET ? 'Online' : s === id.junction ? 'Rather not' : 'Candidate') + '</span></h4>' +
