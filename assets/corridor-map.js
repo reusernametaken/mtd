@@ -24,7 +24,7 @@
   let vb = { x: 0, y: 0, w: W, h: H }, big = false, live = false, atHome = true;
 
   root.classList.add('is-ready');
-  root.innerHTML = '<style>.cmap-planb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:40px;margin-left:-2px;padding:6px 10px;border:2px solid var(--ink);color:#3a5052;font:400 12.5px/1.2 var(--mono);white-space:nowrap;cursor:default}.cmap .cmap-key button,.cmap .cmap-planb{padding:6px 7px}.cmap-key .cmap-planb{display:block;text-align:center;line-height:24px}@media (min-width:900px){.cmap.is-big .cmap-planb{flex:1;margin-left:0}.cmap.is-big .cmap-key button,.cmap.is-big .cmap-planb{padding:6px 3px;font-size:11.5px}}@media (max-width:600px){.cmap .cmap-planb{flex:1 1 auto;padding:6px 2px;font-size:11px}.cmap-key{flex-wrap:wrap}.cmap .cmap-key button{padding:6px 2px;font-size:11px}.cmap .cmap-key i{width:9px;margin-right:3px}}</style>' +
+  root.innerHTML = '<style>.cmap-planb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:40px;margin-left:-2px;padding:6px 10px;border:2px solid var(--ink);color:#3a5052;font:400 12.5px/1.2 var(--mono);white-space:nowrap;cursor:default}.cmap .cmap-key button,.cmap .cmap-planb{padding:6px 7px}.cmap-key .cmap-planb{display:block;text-align:center;line-height:24px}@media (min-width:900px){.cmap.is-big .cmap-planb{flex:1;margin-left:0}.cmap.is-big .cmap-key button,.cmap.is-big .cmap-planb{padding:6px 3px;font-size:11.5px}.cmap.is-big .cmap-key i{width:10px;margin-right:5px}}@media (max-width:600px){.cmap .cmap-planb{flex:1 1 auto;padding:6px 2px;font-size:11px}.cmap-key{flex-wrap:wrap}.cmap .cmap-key button{padding:6px 2px;font-size:11px}.cmap .cmap-key i{width:9px;margin-right:3px}}</style>' +
     '<div class="cmap-box"><svg role="img" aria-label="Terrain map of US 40 from Kremmling over Berthoud Pass, with candidate sites and the links between them"><g></g><g class="cmap-rays"></g><g></g></svg>' +
     '<div class="cmap-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button></div>' +
     '<button type="button" class="cmap-full" data-full>Full screen</button></div>' +
@@ -53,8 +53,8 @@
     RAY.map((y, i) => { const m = y.p[y.p.length >> 1]; return '<linearGradient id="cmap-ray' + i + '" gradientUnits="userSpaceOnUse" x1="' + N[y.a].x + '" y1="' + N[y.a].y + '" x2="' + m[0] + '" y2="' + m[1] + '"><stop offset="0" stop-color="' + SOFT + '" stop-opacity=".9"/><stop offset=".6" stop-color="' + SOFT + '" stop-opacity=".72"/><stop offset="1" stop-color="' + SOFT + '" stop-opacity="0"/></linearGradient>'; }).join('') +
     D.ray.r.map((p, i) => { const a = p[0], b = p[p.length - 1]; return '<linearGradient id="cmap-lit' + i + '" gradientUnits="userSpaceOnUse" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '">' + [[0, 0], [.25, .6], [.75, .6], [1, 0]].map(q => '<stop offset="' + q[0] + '" stop-color="' + SOFT + '" stop-opacity="' + q[1] + '"/>').join('') + '</linearGradient>'; }).join('') + '</defs><g class="cmap-pulse">' +
     RAY.map((y, i) => '<path data-ray="' + i + '" d="' + cone(y) + (y.a === SHEEP ? cone(twin) : '') + '" fill="url(#cmap-ray' + i + ')"/>').join('') + '</g>' +
-    D.ray.r.map((p, i) => '<g data-ridge="' + i + '">' + P('M' + pts(p), 'url(#cmap-lit' + i + ')', 10, 'stroke-linecap="round"') + go(Math.max(...p.map(q => q[0])) + 12, D.ray.o[i], -6) + '</g>').join('') +
-    '<g data-onward>' + go(N[id.mines].x + 20, N[id.mines].y - 8, -20) + '</g>';
+    D.ray.r.map((p, i) => '<g data-ridge="' + i + '">' + P('M' + pts(p), 'url(#cmap-lit' + i + ')', 10, 'stroke-linecap="round"') + go(Math.max(...p.map(q => q[0])) + 12, D.ray.o[i], 0) + '</g>').join('') +
+    '<g data-onward>' + go(N[id.mines].x + 20, N[id.mines].y, 0) + '</g>';
   const AIM = between(id.chauncey, id.mines);   // the one line to Mines Peak that turns yellow with the rays
   const inStep = g => { if (g.getAnimations) g.querySelectorAll('.cmap-pulse,.cmap-go').forEach(e => e.getAnimations().forEach(a => { a.startTime = 0; })); };
   inStep(beams);
@@ -102,7 +102,7 @@
     boxes.push([vb.x, vb.y + vb.h - 52 * k, vb.x + 92 * k, vb.y + vb.h], big ? [vb.x + vb.w - 76 * k, vb.y, vb.x + vb.w, vb.y + 54 * k] : [vb.x + vb.w - 116 * k, vb.y + vb.h - 52 * k, vb.x + vb.w, vb.y + vb.h]);
     D.ray.r.forEach((p, i) => { if (RAY.some(y => y.g === i && lit(y))) p.forEach((q, j) => { if (j % 3 === 0) boxes.push([q[0] - 4 * k, q[1] - 4 * k, q[0] + 4 * k, q[1] + 4 * k]); }); });   // keep labels off the lit ridge
     if (lit(RAY.find(y => y.a === id.mines))) boxes.push([N[id.mines].x - 12, N[id.mines].y + 28, N[id.mines].x + 1, N[id.mines].y + 70], [N[id.mines].x - 32, N[id.mines].y + 70, N[id.mines].x - 4, N[id.mines].y + 120]);   // and off the start of the ray from Mines Peak
-    if (aim) boxes.push([N[id.mines].x + 10, N[id.mines].y - 44, N[id.mines].x + 102, N[id.mines].y + 6]);
+    if (aim) boxes.push([N[id.mines].x + 10, N[id.mines].y - 14, N[id.mines].x + 102, N[id.mines].y + 13]);
     const text = (t, x, y, f, a, wt, fill, at) => '<text x="' + x + '" y="' + y + '" font-size="' + f + '" font-weight="' + wt + '" text-anchor="' + a + '" fill="' + fill + '" stroke="' + CREAM + '" stroke-width="' + 3.6 * k + '" stroke-linejoin="round" paint-order="stroke" ' + (at || '') + '>' + esc(t) + '</text>';
     const put = (t, x, y, sz, wt, fill, off, must, at, ray) => {
       const f = sz * k, w = t.length * f * FW, g = off * k, m = Math.max(x, vb.x + 5.2 * k + w / 2);
