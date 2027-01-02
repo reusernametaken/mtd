@@ -58,17 +58,18 @@
     const o = N[y.a], w = r ? Math.min(y.w, r * .3) : y.w, A = [o.x + w * .3, o.y - w], B = [o.x - w * .3, o.y + w], z = y.p[y.p.length - 1];
     return r ? 'M' + leave(o, A, y.p[0], r).join(' ') + 'L' + pts(y.p) + 'L' + leave(o, B, z, r).join(' ') + 'Z' : 'M' + A.join(' ') + 'L' + pts(y.p) + (w ? 'L' + B.join(' ') + 'A' + w * 1.044 + ' ' + w * 1.044 + ' 0 0 1 ' + A.join(' ') : '') + 'Z';
   };   // w: a short ray starts a little wide, or it would be too thin to see
-  beams.innerHTML = '<style>.cmap-pulse{animation:cmap-pulse 5s ease-in-out infinite}@keyframes cmap-pulse{0%,100%{opacity:1}50%{opacity:.45}}.cmap-go{animation:cmap-go 9s ease-in-out infinite;opacity:.8}@keyframes cmap-go{0%,72%,100%{transform:none;opacity:.8}84%{transform:translateX(13px);opacity:1}}.cmap-walk{animation:cmap-walk 1.6s linear infinite}@keyframes cmap-walk{to{stroke-dashoffset:-10px}}.cmap-on{animation:cmap-on 2s linear infinite}@keyframes cmap-on{to{stroke-dashoffset:-8.4px}}@media (prefers-reduced-motion:reduce){.cmap-pulse,.cmap-go,.cmap-walk,.cmap-on{animation:none}}</style><defs>' +
+  beams.innerHTML = '<style>.cmap-pulse{animation:cmap-pulse 5s ease-in-out infinite}@keyframes cmap-pulse{0%,100%{opacity:1}50%{opacity:.45}}.cmap-go{animation:cmap-go 9s ease-in-out infinite;opacity:.8}@keyframes cmap-go{0%,72%,100%{transform:none;opacity:.8}84%{transform:translateX(13px);opacity:1}}.cmap-walk{animation:cmap-walk 1.6s linear infinite}@keyframes cmap-walk{to{stroke-dashoffset:-10px}}.cmap-on{animation:cmap-on 2s linear infinite}@keyframes cmap-on{to{stroke-dashoffset:-8.4px}}.cmap-hm{animation:cmap-hm 7s ease-in-out infinite}@keyframes cmap-hm{0%,100%{opacity:.2}50%{opacity:.8}}@media (prefers-reduced-motion:reduce){.cmap-pulse,.cmap-go,.cmap-walk,.cmap-on,.cmap-hm{animation:none}.cmap-hm{opacity:.6}}</style><defs>' +
     RAY.map((y, i) => { const o = N[y.a], h = y.p[y.p.length >> 1], far = y.g === 2 ? 1.06 : 1, m = [o.x + (h[0] - o.x) * far, o.y + (h[1] - o.y) * far]; return '<linearGradient id="cmap-ray' + i + '" gradientUnits="userSpaceOnUse" x1="' + N[y.a].x + '" y1="' + N[y.a].y + '" x2="' + m[0] + '" y2="' + m[1] + '"><stop offset="0" stop-color="' + SOFT + '" stop-opacity=".9"/><stop offset="' + (y.g === 2 ? .72 : .6) + '" stop-color="' + SOFT + '" stop-opacity="' + (y.g === 2 ? .8 : .72) + '"/><stop offset="1" stop-color="' + SOFT + '" stop-opacity="0"/></linearGradient>'; }).join('') +
     D.ray.r.map((p, i) => { const a = p[0], b = p[p.length - 1]; return '<linearGradient id="cmap-lit' + i + '" gradientUnits="userSpaceOnUse" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '">' + [[0, 0], [.25, i === 2 ? .85 : .6], [.75, i === 2 ? .85 : .6], [1, 0]].map(q => '<stop offset="' + q[0] + '" stop-color="' + SOFT + '" stop-opacity="' + q[1] + '"/>').join('') + '</linearGradient>'; }).join('') + '</defs><g class="cmap-pulse">' +
     RAY.map((y, i) => '<path data-ray="' + i + '" d="' + cone(y) + '" fill="url(#cmap-ray' + i + ')"/>').join('') + '</g>' +
     D.ray.r.map((p, i) => '<g data-ridge="' + i + '">' + P('M' + pts(p), 'url(#cmap-lit' + i + ')', 10, i === 2 ? '' : 'stroke-linecap="round"') + go(D.ray.o[i]) + '</g>').join('');
   const AIM = between(id.chauncey, id.mines);   // while the rays are on, a ray takes this line's place
-  const inStep = g => { if (g.getAnimations) g.querySelectorAll('.cmap-pulse,.cmap-go,.cmap-walk,.cmap-on').forEach(e => e.getAnimations().forEach(a => { a.startTime = 0; })); };
+  const inStep = g => { if (g.getAnimations) g.querySelectorAll('.cmap-pulse,.cmap-go,.cmap-walk,.cmap-on,.cmap-hm').forEach(e => e.getAnimations().forEach(a => { a.startTime = 0; })); };
   inStep(beams);
 
   const ONWARD = { x: 1156.9, y: 350.4 };   // the end of the dotted line
-  const US = P(D.us, CREAM, 8.5) + P(D.us, INK, 4.6);
+  const PAVED = '#35505f';   // the road and its US 40 signs
+  const road = k => { const w = Math.max(3.3, Math.min(6, 8.3 - 2.3 * k)); return P(D.us, CREAM, w + 2.2) + P(D.us, PAVED, w) + P(D.us, CREAM, Math.max(.9, w * .22), 'stroke-dasharray="' + (w * .5 + 2) + ' ' + (w * .35 + 2) + '"'); };   // the road off the poster: slate, with a dashed center line. Thinner than the thick green line when the map is small
 
   function draw() {
     const cw = svg.clientWidth || 520, k = vb.w / cw, small = cw < 430, s = st.site, many = s === null;
@@ -87,14 +88,14 @@
     let o = '';
     const planb = st.nah && (many || s === KNET);
     if (planb) nots = dots(N[KNET], PLANB, 0, 9.5 * k, 5, PLANB.c, WALK) + dots(PLANB, N[BALDY], 9.5 * k, 0, 5, PLANB.c, WALK);
-    const does = works.map(p => ln({ a: p[0], b: p[1] }, 1.5, .78, INK)).join('');   // links that carried traffic in the week before the check
+    const does = works.map(p => ln({ a: p[0], b: p[1] }, Math.max(.7, Math.min(1.5, 2.05 - .55 * k)), .78, INK)).join('');   // links that carried traffic in the week before the check
     under.innerHTML = many ? by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('') : '';   // the rays go over these
     if (many) {
       o += by('Y').map(l => ln(l, .8, .45, SOFT)).join('') + does;
-      o += US;
+      o += road(k);
       if (st.show.G) o += RL.map(l => ln(l, 8.4, .95, '#fff') + ln(l, 4.8, 1, C.G)).join('');
     } else {
-      o += does + US;
+      o += does + road(k);
       o += by('R').map(l => ln(l, 1.4, .6, C.R)).join('') + by('Y').map(l => ln(l, 3, .95, SOFT)).join('') + by('G').map(l => ln(l, 6, .8, '#fff') + ln(l, 3.8, 1, C.G)).join('');
     }
     o += nots;
@@ -149,15 +150,17 @@
     const shield = ps => {
       const u = cw < 300 ? .8 : 1, w = 46 * k * u, h = 19 * k * u; let q = null;
       for (const dy of [0, 17, -17]) for (const p of ps) { if (q) break; const x = p[0], y = p[1] + dy * k * u, b = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]; if (b[0] > vb.x && b[2] < vb.x + vb.w && b[1] > vb.y && b[3] < vb.y + vb.h && !hit(boxes, b) && !hit(pins, b)) { q = [x, y]; boxes.push(b); } }
-      if (q) lab.push('<g style="pointer-events:none"><rect x="' + (q[0] - w / 2) + '" y="' + (q[1] - h / 2) + '" width="' + w + '" height="' + h + '" rx="' + 3 * k + '" fill="' + INK + '" stroke="' + CREAM + '" stroke-width="' + 1.6 * k + '"/><text x="' + q[0] + '" y="' + (q[1] + 4.3 * k * u) + '" font-size="' + 12 * k * u + '" font-weight="700" text-anchor="middle" fill="#EFE2C3">US 40</text></g>');
+      if (q) lab.push('<g style="pointer-events:none"><rect x="' + (q[0] - w / 2) + '" y="' + (q[1] - h / 2) + '" width="' + w + '" height="' + h + '" rx="' + 3 * k + '" fill="' + PAVED + '" stroke="' + CREAM + '" stroke-width="' + 1.6 * k + '"/><text x="' + q[0] + '" y="' + (q[1] + 4.3 * k * u) + '" font-size="' + 12 * k * u + '" font-weight="700" text-anchor="middle" fill="#EFE2C3">US 40</text></g>');
     };
     if (s !== null) put(N[s].s || N[s].n, N[s].x, N[s].y, z + 2, 700, INK, 14, true);
     if (planb) { pins.push([PLANB.x - 6 * k, PLANB.y - 6 * k, PLANB.x + 6 * k, PLANB.y + 6 * k]); if (seat(PLANB.n, PLANB, z - 1.5, 400, SEATS.slice(0, 1)) || seat(PLANB.s, PLANB, z - 1.5, 400, SEATS)) { const q = boxes[boxes.length - 1]; boxes.push([q[0], q[1], q[2], q[3] + 6 * k]); } }
-    if (s !== KNET) seat('kNET', N[KNET], z + 1, 700, [[-11, 4.3, 'end'], [0, -12.2, 'middle'], [0, 21, 'middle']]) || put('kNET', N[KNET].x, N[KNET].y, z + 1, 700, INK, 11, true);
+    if (s !== KNET) seat('kNET', N[KNET], z + 1, 700, [[-11, 4.3, 'end'], [2, -12.2, 'start'], [0, -12.2, 'middle'], [0, 21, 'middle']]) || put('kNET', N[KNET].x, N[KNET].y, z + 1, 700, INK, 11, true);
+    boxes.push([N[KNET].x - 10 * k, N[KNET].y - 10 * k, N[KNET].x + 10 * k, N[KNET].y + 10 * k]);   // and no other name touches the dot
     if (aim) { const r = RAY.find(y => y.g === 2), o = N[r.a], a = r.p[0], b = r.p[r.p.length - 1]; for (let t = .22; t < .8; t += .035) { const q = [a, b].map(e => o.x + (e[0] - o.x) * t), x = Math.min(...q), X = Math.max(...q), y = o.y + ((a[1] + b[1]) / 2 - o.y) * t; boxes.push([x - 3 * k, y - 4 * k, X + 3 * k, y + 4 * k]); } }   // names and the road badge stay off the middle ray
     const kept = boxes.length, thick = many ? [...Array(13).keys()].map(i => { const a = N[KNET], b = N[id.bross], x = a.x + (b.x - a.x) * (i + 1) / 14, y = a.y + (b.y - a.y) * (i + 1) / 14; return [x - 8 * k, y - 5 * k, x + 8 * k, y + 5 * k]; }) : [];   // keeps the road badge and the town names off the thick line
     boxes.push(...thick);
-    D.sh.forEach(shield);
+    const NW = [[491, 46], [490, 36], [493, 57], [456, 31]];   // the first sign sits northwest of kNET, clear of everything. Zoomed in past it, the next stretch of road gets the sign
+    D.sh.forEach((g, i) => shield(i === 0 && NW[0][0] > vb.x && NW[0][1] > vb.y ? NW : i === 2 ? g.map(p => [p[0] + 12 * k, p[1] + 16.5 * k]) : g));   // the last sign hangs just below the road, not on it
     boxes.splice(kept, thick.length);
     if (many) {
       const from = boxes.length; ROUTE.slice(1).forEach(i => { const at = 'data-s="' + i + '" style="cursor:pointer"'; small && i === id.bross && seat(N[i].s, N[i], z + 1, 700, [[8, -9, 'start']], INK, at) || put(N[i].s, N[i].x, N[i].y, z + 1, 700, INK, 11, true, at); });
@@ -173,6 +176,7 @@
     if (aim && s !== id.ridge) seat(N[id.ridge].s, N[id.ridge], z - 1, 700, [17, 12].flatMap(x => [21, 25, 26.5].map(y => [x, y, 'end'])), '#3a5052', 'data-s="' + id.ridge + '" style="cursor:pointer"');   // under its own pin, or not at all
     boxes.push(...thick);
     if (!small || !atHome) D.towns.forEach((t, i) => i === 0 && atHome || put(t[0], t[1], t[2], z - 2, 400, '#4d5960', 5, false));
+    if (hint) { const f = (small ? 20 : 23) * k, x = ONWARD.x + Math.max(13 * k, 25), y = ONWARD.y + (small && atHome ? 7 : 22) * k; lab.push('<text class="cmap-hm" x="' + x + '" y="' + y + '" font-size="' + f + '" font-weight="700" text-anchor="middle" fill="#3fa873" stroke="#fff" stroke-width="' + 4.6 * k + '" stroke-linejoin="round" paint-order="stroke" style="pointer-events:none" aria-hidden="true">?</text>'); }   // a ghost of a question
     svg.setAttribute('viewBox', [vb.x, vb.y, vb.w, vb.h].map(v => v.toFixed(2)).join(' '));
     dyn.innerHTML = o + '<g style="font-family:' + FONT + '">' + lab.join('') + '</g>';
     inStep(dyn);
