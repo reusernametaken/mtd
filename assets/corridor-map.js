@@ -7,7 +7,7 @@
   const W = 1700, H = 1015, NB = 60, NS = D.ns, KNET = NS;
   const C = { G: '#0f8a45', Y: '#f2b200', R: '#d3271b' };
   const INK = '#0C1413', CREAM = '#FFFDF6';
-  const WORD = { G: 'could work', Y: 'may/might work', R: 'can\u2019t work' };
+  const WORD = { G: 'would work', Y: 'may/might work', R: 'can\u2019t work' };
   const N = D.N.concat(D.ray.q), id = {}, QUIET = D.N.length;   // the last one is a proven repeater that has gone quiet. It shows with the rays
   N.forEach((n, i) => { if (n.i) id[n.i] = i; });
   const TREES = new Set([10,54,55,56,83,100,101,108,110,117,131,133,141,144,146,148,149,152,153,160,161,162,163,164,165,168,176,179,187,193,196,198,199,200,201,202,203,204,205,206,208,209,210,211,214,215,217,218]);   // lines that would leave or arrive through standing trees
@@ -32,8 +32,8 @@
     '<div class="cmap-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button></div>' +
     '<button type="button" class="cmap-full" data-full>Full screen</button></div>' +
     '<div class="cmap-side"><div class="cmap-bar"><select aria-label="Pick a site"></select><div class="cmap-key" role="group" aria-label="Show or hide links by color"><span class="cmap-does"><i style="background-color:' + INK + ';border-color:' + INK + '"></i>Should work <span class="cmap-asof">(as of ' + day() + ')</span></span>' +
-    ['G', 'Y', 'R'].map(c => '<button type="button" data-c="' + c + '" aria-pressed="' + st.show[c] + '"><i style="background-color:' + (c === 'Y' ? '#ffe033' : C[c]) + ';border-color:' + (c === 'Y' ? '#d9b400' : C[c]) + '"></i>' + { G: 'Could', Y: 'May/Might', R: 'Can\u2019t' }[c] + '</button>' + (c === 'G' ? '<span class="cmap-brk" aria-hidden="true"></span>' : '')).join('') +
-    '<button type="button" class="cmap-planb" data-nah aria-pressed="false"><i style="background-color:#f0904a;border-color:#f0904a"></i>Would</button>' +
+    ['G', 'Y', 'R'].map(c => '<button type="button" data-c="' + c + '" aria-pressed="' + st.show[c] + '"><i style="background-color:' + (c === 'Y' ? '#ffe033' : C[c]) + ';border-color:' + (c === 'Y' ? '#d9b400' : C[c]) + '"></i>' + { G: 'Would', Y: 'May/Might', R: 'Can\u2019t' }[c] + '</button>' + (c === 'G' ? '<span class="cmap-brk" aria-hidden="true"></span>' : '')).join('') +
+    '<button type="button" class="cmap-planb" data-nah aria-pressed="false"><i style="background-color:#f0904a;border-color:#f0904a"></i>Could</button>' +
     '</div></div><div class="cmap-info" aria-live="polite"></div></div>';
   const $ = s => root.querySelector(s), box = $('.cmap-box'), svg = $('svg'), base = svg.children[0], under = svg.children[1], beams = svg.children[2], dyn = svg.children[3], info = $('.cmap-info'), sel = $('select');
   sel.innerHTML = '<option value="">All sites</option><option value="' + KNET + '">kNET, online</option>' + N.slice(0, NS).map((n, i) => n.gone ? '' : '<option value="' + i + '">' + esc(n.n) + '</option>').join('');
@@ -43,7 +43,6 @@
   const FLOW = (() => { const p = D.div.slice(1).split('L').map(q => q.split(' ').map(Number)), a = p.map((q, i) => i && i < p.length - 1 ? [0, 1].map(j => (p[i - 1][j] + 2 * q[j] + p[i + 1][j]) / 4) : q); let d = 'M' + a[0].join(' '); for (let i = 1; i < a.length - 1; i++) d += 'Q' + a[i].map(v => v.toFixed(1)).join(' ') + ' ' + [0, 1].map(j => ((a[i][j] + a[i + 1][j]) / 2).toFixed(1)).join(' '); return d + 'L' + a[a.length - 1].join(' '); })();
   base.innerHTML = '<image href="' + src + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>' +
     '<path d="' + D.wat + '" fill="#9fb9c4"/>' +
-    P(FLOW, '#35505f', 6.4, 'stroke-linecap="round"') + P(FLOW, '#fff', 2.6, 'stroke-linecap="round"') +
     P(D.i70 + D.co9, '#fff', 3.6, 'stroke-opacity=".8"') + P(D.i70 + D.co9, '#8b877c', 1.6) +
     '';
 
@@ -89,7 +88,9 @@
     const planb = st.nah && (many || s === KNET);
     if (planb) nots = dots(N[KNET], PLANB, 0, 9.5 * k, 5, PLANB.c, WALK) + dots(PLANB, N[BALDY], 9.5 * k, 0, 5, PLANB.c, WALK);
     const does = works.map(p => ln({ a: p[0], b: p[1] }, Math.max(.7, Math.min(1.5, 2.05 - .55 * k)), .78, INK)).join('');   // links that carried traffic in the week before the check
-    under.innerHTML = many ? by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('') : '';   // the rays go over these
+    // the Divide as a ridgeline: one fine line, lit on one side, shadowed on the other
+    const sh = 1.5 * k, crest = P(FLOW, '#35505f', 3, 'stroke-opacity=".28" stroke-linecap="round" transform="translate(' + 2 * sh + ' ' + sh + ')"') + P(FLOW, '#2b4350', 1.7, 'stroke-linecap="round" transform="translate(' + .55 * sh + ' ' + .3 * sh + ')"') + P(FLOW, '#fff', 1.7, 'stroke-linecap="round" transform="translate(' + -.55 * sh + ' ' + -.3 * sh + ')"');
+    under.innerHTML = crest + (many ? by('R').map(l => ln(l, .6, .3, C.R)).join('') + by('G').map(l => ln(l, 1.4, .8, C.G)).join('') : '');   // the rays go over these
     if (many) {
       o += by('Y').map(l => ln(l, .8, .45, SOFT)).join('') + does;
       o += road(k);
@@ -174,9 +175,9 @@
     if (lit(RAY.find(y => y.a === QUIET))) put(N[QUIET].n, N[QUIET].x, N[QUIET].y, z - 1.5, 400, INK, 8, true);
     for (let i = KNET + 1; i < QUIET; i++) put(i === SHEEP ? 'Sheep Mtn' : N[i].n, N[i].x, N[i].y, z - 1.5, 400, INK, 8, false, '', i === SHEEP || i === PTARMIGAN);   // these rays leave to the right, so their labels don't
     if (aim && s !== id.ridge) seat(N[id.ridge].s, N[id.ridge], z - 1, 700, [17, 12].flatMap(x => [21, 25, 26.5].map(y => [x, y, 'end'])), '#3a5052', 'data-s="' + id.ridge + '" style="cursor:pointer"');   // under its own pin, or not at all
-    boxes.push(...thick);
-    if (!small || !atHome) D.towns.forEach((t, i) => i === 0 && atHome || put(t[0], t[1], t[2], z - 2, 400, '#4d5960', 5, false));
-    if (hint) { const f = (small ? 20 : 23) * k, x = ONWARD.x + Math.max(13 * k, 25), y = ONWARD.y + (small && atHome ? 7 : 22) * k; lab.push('<text class="cmap-hm" x="' + x + '" y="' + y + '" font-size="' + f + '" font-weight="700" text-anchor="middle" fill="#3fa873" stroke="#fff" stroke-width="' + 4.6 * k + '" stroke-linejoin="round" paint-order="stroke" style="pointer-events:none" aria-hidden="true">?</text>'); }   // a ghost of a question
+    boxes.push(...thick); let end = null;
+    if (!small || !atHome) D.towns.forEach((t, i) => { if (!(i === 0 && atHome) && put(t[0], t[1], t[2], z - 2, 400, '#4d5960', 5, false) && t[1] === ONWARD.x) end = boxes[boxes.length - 1]; });
+    if (hint) { const f = (end || !small ? 19 : 20) * k, x = end ? end[2] + 6 * k : ONWARD.x + Math.max(13 * k, 25), y = end ? end[3] + .6 * k : ONWARD.y + 7 * k; lab.push('<text class="cmap-hm" x="' + x + '" y="' + y + '" font-size="' + f + '" font-weight="700" text-anchor="middle" fill="#3fa873" stroke="#fff" stroke-width="' + 4.6 * k + '" stroke-linejoin="round" paint-order="stroke" style="pointer-events:none" aria-hidden="true">?</text>'); }   // a ghost of a question
     svg.setAttribute('viewBox', [vb.x, vb.y, vb.w, vb.h].map(v => v.toFixed(2)).join(' '));
     dyn.innerHTML = o + '<g style="font-family:' + FONT + '">' + lab.join('') + '</g>';
     inStep(dyn);
@@ -202,7 +203,7 @@
       const n = N[s], my = L.filter(l => l.a === s || l.b === s), c = { G: 0, Y: 0, R: 0 }; my.forEach(l => c[l.c]++);
       o = '<h4>' + esc(n.n) + ' <span class="status status--' + (s === KNET ? 'online' : 'candidate') + '">' + (s === KNET ? 'Online' : 'Candidate') + '</span></h4>' +
         (s === KNET ? '<p>The anchor, on the air in Kremmling. ' : '<p>' + esc(n.d) + ' About ' + comma(n.ft) + ' ft elevation. ') +
-        (s === id.fishers ? 'Shown here: the ' + c.G + ' links that could work.' : 'Links: ' + c.G + ' could work, ' + c.Y + ' may/might, ' + c.R + ' can\u2019t.') + '</p>';
+        (s === id.fishers ? 'Shown here: the ' + c.G + ' links that would work.' : 'Links: ' + c.G + ' would work, ' + c.Y + ' may/might, ' + c.R + ' can\u2019t.') + '</p>';
     }
     if (st.line) o += ground(st.line, s === null ? (ROUTE.indexOf(st.line.b) >= 0 && ROUTE.indexOf(st.line.b) < ROUTE.indexOf(st.line.a) ? st.line.b : st.line.a) : s);
     info.innerHTML = o; sel.value = s === null ? '' : String(s);
